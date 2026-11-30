@@ -70,7 +70,7 @@
     "@types/core-js": "^2.5.8",
     "@types/luxon": "^3.7.6",
     "@types/mousetrap": "^1.6.15",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/sockjs-client": "^1.5.4",
     "@vitest/browser-playwright": "^4.0.18",
     "angular-eslint": "22.8.0",
