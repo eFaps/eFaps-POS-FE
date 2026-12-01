@@ -19,7 +19,10 @@
     <mat-step [stepControl]="reasonFormGroup">
       <form [formGroup]="reasonFormGroup">
         <ng-template matStepLabel>Motivo de la Nota de Credito</ng-template>
-        <mat-radio-group class="reason-radio-group" formControlName="creditNoteReason">
+        <mat-radio-group
+          class="reason-radio-group"
+          formControlName="creditNoteReason"
+          (change)="onCreditNoteReasonChange($event)">
           @for (reason of creditNoteReasons; track reason) {
             <mat-radio-button [value]="reason">{{ reason.label }}</mat-radio-button>
           }

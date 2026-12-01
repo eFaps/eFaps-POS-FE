@@ -21,7 +21,7 @@ import { MatDividerModule } from "@angular/material/divider";
 import { MatIcon } from "@angular/material/icon";
 import { MatList, MatListItem } from "@angular/material/list";
 import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
-import { MatRadioModule } from "@angular/material/radio";
+import { MatRadioChange, MatRadioModule } from "@angular/material/radio";
 import { MatSnackBar } from "@angular/material/snack-bar";
 import { MatStepperModule } from "@angular/material/stepper";
 import { ActivatedRoute, Router } from "@angular/router";
@@ -212,7 +212,8 @@ export class CreateCreditNoteComponent implements OnInit {
         oid: null,
         number: null,
       };
-      this.sourceDocument.payments.forEach((payment) => {
+      this.sourceDocument.payments.forEach((sourcePayment) => {
+        const payment = clone(sourcePayment);
         payment.amount = -payment.amount;
 
         this.payments.update((current) => {
@@ -397,5 +398,9 @@ export class CreateCreditNoteComponent implements OnInit {
       (!this.activatePartial() ||
         (this.activatePartial() && this.creditNote.crossTotal > 0))
     );
+  }
+
+  onCreditNoteReasonChange(_event: MatRadioChange) {
+    this.reset();
   }
 }
