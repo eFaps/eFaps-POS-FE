@@ -1,23 +1,39 @@
-import { Directive, inject, OnInit } from "@angular/core";
+import { Directive, effect, inject, OnInit } from "@angular/core";
 import { MatDialog } from "@angular/material/dialog";
 import { Router } from "@angular/router";
 import {
   DocStatus,
   DocumentService,
+  hasFlag,
   PosService,
   Spot,
   SpotConfig,
+  WorkspaceFlag,
+  WorkspaceService,
 } from "@efaps/pos-library";
 
 import { SelectOrderDialogComponent } from "./select-order-dialog/select-order-dialog.component";
 import { SpotDialogComponent } from "./spot-dialog/spot-dialog.component";
+import { RegisterGuestsDialogComponent } from "@app/spots/register-guests-dialog/register-guests-dialog.component";
 
 @Directive()
 export abstract class AbstractSpotPicker implements OnInit {
   protected router = inject(Router);
-   protected posService = inject(PosService);
-    protected documentService = inject(DocumentService);
-    protected dialog = inject(MatDialog);
+  protected posService = inject(PosService);
+  protected documentService = inject(DocumentService);
+  protected dialog = inject(MatDialog);
+  protected workspaceService = inject(WorkspaceService);
+
+  registerGuests = false;
+
+  constructor() {
+    effect(() => {
+      const ws = this.workspaceService.current()
+      if (ws) {
+        this.registerGuests = hasFlag(ws, WorkspaceFlag.registerGuests);
+      }
+    });
+  }
 
 
   selectSpot(spot: Spot) {
@@ -39,27 +55,44 @@ export abstract class AbstractSpotPicker implements OnInit {
         this.router.navigate(["/pos"]);
       }
     } else {
-      const order = {
-        id: null,
-        oid: null,
-        number: null,
-        currency: this.posService.currency,
-        exchangeRate: this.posService.exchangeRate,
-        items: [],
-        status: DocStatus.OPEN,
-        netTotal: 0,
-        crossTotal: 0,
-        payableAmount: 0,
-        taxes: [],
-        spot: spot,
-        discount: null,
-      };
-      this.documentService.createOrder(order).subscribe((_order) => {
-        this.posService.setOrder(_order);
-        this.router.navigate(["/pos"]);
-      });
+      if (this.registerGuests) {
+        const dialogRef = this.dialog.open(RegisterGuestsDialogComponent, {
+          data: spot.orders,
+        });
+        dialogRef.afterClosed().subscribe({
+          next: _ => {
+            this.createAndNavigate(spot)
+          }
+        })
+      } else {
+        this.createAndNavigate(spot)
+      }
+
     }
   }
+
+  private createAndNavigate(spot: Spot) {
+    const order = {
+      id: null,
+      oid: null,
+      number: null,
+      currency: this.posService.currency,
+      exchangeRate: this.posService.exchangeRate,
+      items: [],
+      status: DocStatus.OPEN,
+      netTotal: 0,
+      crossTotal: 0,
+      payableAmount: 0,
+      taxes: [],
+      spot: spot,
+      discount: null,
+    };
+    this.documentService.createOrder(order).subscribe((_order) => {
+      this.posService.setOrder(_order);
+      this.router.navigate(["/pos"]);
+    });
+  }
+
 
   showSwapModal() {
     const dialogRef = this.dialog.open(SpotDialogComponent, {
@@ -72,7 +105,7 @@ export abstract class AbstractSpotPicker implements OnInit {
     });
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void { }
 
   abstract getSpotConfig(): SpotConfig;
 }
