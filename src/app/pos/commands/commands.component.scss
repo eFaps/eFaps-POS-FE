@@ -2,11 +2,37 @@ $ticketWith: 450px;
 
 .footer {
   background-color: #e6e3e38f;
-  width: 100%;
+  padding: 5px;
+  width: calc(100% - 10px);
+  display: flex;
+  flex-direction: row;
+  column-gap: 5px;
+
+  > :last-child {
+    margin-left: auto;
+    min-width: 100px;
+  }
 
   &.sticky {
     position: absolute;
     bottom: 25px;
     width: $ticketWith - 20;
+  }
+
+  .employee-btn {
+    .sellerLabel {
+      display: block;
+      max-width: 50px;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+  }
+
+  .guests {
+    font-weight: normal;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    column-gap: 5px;
   }
 }

@@ -21,8 +21,7 @@
             <div class="buttonLabel">
              <span>{{ spot.label }}</span> 
              @if (guests(spot) > 0) {
-             <span class="guests">2 <mat-icon>groups_2</mat-icon></span>
-              
+             <span class="guests">{{guests(spot)}}<mat-icon>groups_2</mat-icon></span>
               }
             </div>
           </button>

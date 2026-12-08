@@ -4,14 +4,20 @@ import {
   ElementRef,
   OnInit,
   inject,
-  ChangeDetectionStrategy,
+  effect,
+  signal,
+  computed
 } from "@angular/core";
-import { MatButton } from "@angular/material/button";
+import { MatButton, MatFabButton } from "@angular/material/button";
 import { MatDialog } from "@angular/material/dialog";
 import { MatSnackBar } from "@angular/material/snack-bar";
 import { Router } from "@angular/router";
 import {
   AuthService,
+  Employee,
+  EmployeeRelationType,
+  EmployeeService,
+  hasFlag,
   InventoryService,
   Item,
   Order,
@@ -19,49 +25,110 @@ import {
   Permission,
   PosService,
   ProductService,
+  UserService,
+  Workspace,
+  WorkspaceFlag,
   WorkspaceService,
 } from "@efaps/pos-library";
 import { TranslateDirective, TranslatePipe } from "@ngx-translate/core";
 
 import { OrderDialogComponent } from "../order-dialog/order-dialog.component";
+import { MatIcon } from "@angular/material/icon";
+import { EmployeeDialogComponent, EmployeeDialogData } from "@shared/employee-dialog/employee-dialog.component";
 
 @Component({
   selector: "app-commands",
   templateUrl: "./commands.component.html",
   styleUrls: ["./commands.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [NgClass, MatButton, TranslateDirective, TranslatePipe],
+  imports: [NgClass, MatButton, TranslateDirective, TranslatePipe, MatFabButton, MatIcon],
 })
 export class CommandsComponent implements OnInit {
   private router = inject(Router);
+  private snackBar = inject(MatSnackBar);
+  private dialog = inject(MatDialog);
+  private el = inject(ElementRef);
+
   private authService = inject(AuthService);
   private posService = inject(PosService);
   private paymentService = inject(PaymentService);
   private workspaceService = inject(WorkspaceService);
   private inventoryService = inject(InventoryService);
   private productService = inject(ProductService);
-  private snackBar = inject(MatSnackBar);
-  private dialog = inject(MatDialog);
-  private el = inject(ElementRef);
+  private userService = inject(UserService);
+  private employeeService = inject(EmployeeService);
 
-  currentOrder: Order | undefined;
-  sticky = false;
-  disabled = true;
-  showInventory: boolean = false;
+  disabled = signal<boolean>(false)
+  sticky = signal<boolean>(false)
+  assignSeller = signal<boolean>(false)
+  registerGuests = signal<boolean>(false)
+  seller = signal<Employee | undefined>(undefined)
+
+
+  currentOrder = computed(() => this.posService.order())
+  hasOrder = computed(() => this.currentOrder() != undefined)
+
+  showInventory = false;
+
+  constructor() {
+    effect(() => {
+      const ws = this.workspaceService.current()
+      if (ws) {
+        this.evalWorkspace(ws);
+      }
+    });
+    effect(() => {
+      const seller = this.seller()
+      this.posService.removeEmployeeRelationsByType(EmployeeRelationType.SELLER);
+      if (seller) {
+        this.posService.addEmployeeRelation({
+          employeeOid: seller.oid,
+          type: EmployeeRelationType.SELLER,
+        });
+      }
+    })
+    effect(() => {
+      const order = this.posService.order();
+      if (order) {
+         if (order?.employeeRelations) {
+          const relations = order.employeeRelations.filter((relation) => {
+            return relation.type == EmployeeRelationType.SELLER;
+          });
+          if (relations.length > 0) {
+            this.employeeService
+              .getEmployee(relations[0].employeeOid)
+              .subscribe({
+                next: (employee) => this.seller.set(employee),
+              })
+          }
+        }
+      }
+    })
+  }
 
   ngOnInit() {
     this.showInventory = this.workspaceService.showInventory();
-    this.posService.currentOrder.subscribe(
-      (order) => (this.currentOrder = order == null ? undefined : order),
-    );
     this.posService.currentTicket.subscribe(
       (ticket) =>
-        (this.disabled = !(ticket.length > 0 && this.validateTicket(ticket))),
+        this.disabled.set(!(ticket.length > 0 && this.validateTicket(ticket)))
     );
   }
 
-  hasOrder(): boolean {
-    return this.currentOrder ? true : false;
+  evalWorkspace(ws: Workspace) {
+    this.assignSeller.set(hasFlag(ws, WorkspaceFlag.assignSeller));
+    this.registerGuests.set(hasFlag(ws, WorkspaceFlag.registerGuests));
+    if (this.assignSeller() && !this.hasOrder()) {
+      this.userService.current().subscribe({
+        next: (user) => {
+          if (user.employeeOid) {
+            this.employeeService
+              .getEmployee(user.employeeOid)
+              .subscribe({
+                next: (employee) => this.seller.set(employee),
+              });
+          }
+        },
+      })
+    }
   }
 
   createOrder() {
@@ -71,8 +138,8 @@ export class CommandsComponent implements OnInit {
   }
 
   updateOrder() {
-    if (this.currentOrder) {
-      this.posService.updateOrder(this.currentOrder).subscribe((_order) => {
+    if (this.hasOrder()) {
+      this.posService.updateOrder(this.currentOrder()!).subscribe((_order) => {
         this.onUpdate(_order);
       });
     }
@@ -96,11 +163,6 @@ export class CommandsComponent implements OnInit {
     });
   }
 
-  evalSticky() {
-    this.sticky =
-      this.el.nativeElement.offsetTop - window.innerHeight + 100 > 0;
-  }
-
   validateTicket(items: Item[]): boolean {
     if (
       !this.showInventory ||
@@ -118,7 +180,7 @@ export class CommandsComponent implements OnInit {
       .subscribe({
         next: (result) => {
           if (result.stock == true) {
-            this.disabled = false;
+            this.disabled.set(false);
           } else {
             let msg = "No hay Stock:";
             result.entries.forEach((entry) => {
@@ -143,5 +205,25 @@ export class CommandsComponent implements OnInit {
         },
       });
     return false;
+  }
+
+  assignSellerDialog() {
+    const data: EmployeeDialogData = {
+      titel: "Assignar Vendedor",
+      employee: this.seller(),
+    };
+    const ref = this.dialog.open(EmployeeDialogComponent, {
+      width: "400px",
+      data,
+    });
+    ref.afterClosed().subscribe({
+      next: (employee) => {
+        if (employee) {
+          this.seller.set(employee);
+        } else if (employee === null) {
+          this.seller.set(undefined);
+        }
+      },
+    });
   }
 }

@@ -38,18 +38,6 @@
           <mat-icon>sync_alt</mat-icon>
         </button>
       }
-      @if (allowAssignSeller) {
-        <div class="seller">
-          <button mat-fab color="primary" class="employee-btn" (click)="assignSeller()">
-            <mat-icon>person_pin</mat-icon>
-          </button>
-          @if (seller) {
-            <div class="seller-label">
-              <span>{{ seller.firstName }} {{ seller.surName }}</span>
-            </div>
-          }
-        </div>
-      }
     </div>
   </div>
   <div class="ticket" [ngStyle]="{ 'height.px': screenHeight - 68 - 6 }">

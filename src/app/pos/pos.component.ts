@@ -23,8 +23,6 @@ import {
   BarcodeScannerService,
   Contact,
   ContactService,
-  Employee,
-  EmployeeRelationType,
   EmployeeService,
   Item,
   MsgService,
@@ -44,10 +42,6 @@ import { skip } from "rxjs/operators";
 
 import { KeypadService } from "../services";
 import { PosSyncService } from "../services/pos-sync.service";
-import {
-  EmployeeDialogComponent,
-  EmployeeDialogData,
-} from "../shared/employee-dialog/employee-dialog.component";
 import { KeypadComponent } from "../shared/keypad/keypad.component";
 import { CategorySelectComponent } from "./category-select/category-select.component";
 import { CommandsComponent } from "./commands/commands.component";
@@ -103,8 +97,8 @@ export class PosComponent implements AfterContentChecked, OnInit, OnDestroy {
 
   PosLayout = PosLayout;
   ticket: Item[] = [];
-  screenHeight: number = 0;
-  screenWidth: number = 0;
+  screenHeight = 0;
+  screenWidth = 0;
   private orderId: string | null = null;
   currentLayout: PosLayout = PosLayout.GRID;
 
@@ -118,7 +112,6 @@ export class PosComponent implements AfterContentChecked, OnInit, OnDestroy {
   @ViewChild(ProductListComponent) productList:
     ProductListComponent | undefined;
   remarkMode = false;
-  allowAssignSeller = false;
   allowAssignShoutOut = false;
   isBarcode = false;
   sticky = false;
@@ -126,8 +119,7 @@ export class PosComponent implements AfterContentChecked, OnInit, OnDestroy {
   private requiresContact = false;
   private closing = false;
   private dialogRef: MatDialogRef<ContactDialogComponent, any> | undefined;
-  private _seller: Employee | null = null;
-
+ 
   constructor() {
     effect(() => {
       let value = this.shoutOut();
@@ -163,10 +155,6 @@ export class PosComponent implements AfterContentChecked, OnInit, OnDestroy {
               workspace,
               WorkspaceFlag.orderRequiresContact,
             );
-            this.allowAssignSeller = hasFlag(
-              workspace,
-              WorkspaceFlag.assignSeller,
-            );
             this.allowAssignShoutOut = hasFlag(
               workspace,
               WorkspaceFlag.assignShoutOut,
@@ -189,39 +177,10 @@ export class PosComponent implements AfterContentChecked, OnInit, OnDestroy {
               this.contact.set(undefined);
               this.assignContact(false);
             }
-            if (order.employeeRelations) {
-              const relations = order.employeeRelations.filter((relation) => {
-                return relation.type == EmployeeRelationType.SELLER;
-              });
-              if (relations.length > 0) {
-                this.subscriptions.add(
-                  this.employeeService
-                    .getEmployee(relations[0].employeeOid)
-                    .subscribe({
-                      next: (employee) => (this._seller = employee),
-                    }),
-                );
-              }
-            }
           } else {
             this.contact.set(undefined);
             this.shoutOut.set(undefined);
             this.assignContact(false);
-            if (this.allowAssignSeller) {
-              this.subscriptions.add(
-                this.userService.current().subscribe({
-                  next: (user) => {
-                    if (user.employeeOid) {
-                      this.employeeService
-                        .getEmployee(user.employeeOid)
-                        .subscribe({
-                          next: (employee) => (this.seller = employee),
-                        });
-                    }
-                  },
-                }),
-              );
-            }
           }
         },
       }),
@@ -304,8 +263,6 @@ export class PosComponent implements AfterContentChecked, OnInit, OnDestroy {
 
   ngAfterContentChecked() {
     this.changeDetectorRef.detectChanges();
-    this.cmdComp.evalSticky();
-    this.sticky = this.cmdComp.sticky;
   }
 
   onPartList(partList: Product) {
@@ -364,8 +321,6 @@ export class PosComponent implements AfterContentChecked, OnInit, OnDestroy {
   onResize(_event?: UIEvent) {
     this.screenHeight = window.innerHeight;
     this.screenWidth = window.innerWidth;
-    this.cmdComp.evalSticky();
-    this.sticky = this.cmdComp.sticky;
   }
 
   switchLayout() {
@@ -414,9 +369,6 @@ export class PosComponent implements AfterContentChecked, OnInit, OnDestroy {
   toggleNumPad() {
     this.numPad.update((current) => !current);
     this.storePosNumPadToggle();
-
-    this.cmdComp.evalSticky();
-    this.sticky = this.cmdComp.sticky;
     // on closing
     if (!this.numPad()) {
       this.resetMultiplier();
@@ -442,44 +394,6 @@ export class PosComponent implements AfterContentChecked, OnInit, OnDestroy {
 
   toggleRemarkMode() {
     this.remarkMode = !this.remarkMode;
-  }
-
-  assignSeller() {
-    const data: EmployeeDialogData = {
-      titel: "Assignar Vendedor",
-      employee: this.seller,
-    };
-    let ref = this.dialog.open(EmployeeDialogComponent, {
-      width: "400px",
-      data,
-    });
-    ref.afterClosed().subscribe({
-      next: (employee) => {
-        if (employee) {
-          this.seller = employee;
-        } else if (employee === null) {
-          this.seller = null;
-        }
-      },
-    });
-  }
-
-  set seller(seller: Employee | null) {
-    this.posService.removeEmployeeRelationsByType(EmployeeRelationType.SELLER);
-    if (seller == null) {
-      this.posService.contactOid = null;
-      this._seller = null;
-    } else {
-      this._seller = seller;
-      this.posService.addEmployeeRelation({
-        employeeOid: this._seller.oid,
-        type: EmployeeRelationType.SELLER,
-      });
-    }
-  }
-
-  get seller(): Employee | null {
-    return this._seller;
   }
 
   get posLayouts(): any {
