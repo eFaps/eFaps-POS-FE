@@ -1,10 +1,22 @@
 import { CdkScrollable } from "@angular/cdk/scrolling";
 import { Component, computed, inject, signal } from "@angular/core";
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from "@angular/forms";
 import { MatButton } from "@angular/material/button";
-import { MAT_DIALOG_DATA, MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle } from "@angular/material/dialog";
+import {
+  MAT_DIALOG_DATA,
+  MatDialogActions,
+  MatDialogContent,
+  MatDialogRef,
+  MatDialogTitle,
+} from "@angular/material/dialog";
 import { MatFormField } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
+
 import { KeypadComponent } from "@shared/keypad/keypad.component";
 
 @Component({
@@ -17,7 +29,7 @@ import { KeypadComponent } from "@shared/keypad/keypad.component";
     MatInput,
     MatDialogActions,
     MatButton,
-    KeypadComponent
+    KeypadComponent,
   ],
   selector: "app-quantity-dialog",
   styleUrl: "./quantity-dialog.component.scss",
@@ -25,17 +37,20 @@ import { KeypadComponent } from "@shared/keypad/keypad.component";
 })
 export class QuantityDialogComponent {
   private fb = inject(FormBuilder);
-  private dialogRef = inject<MatDialogRef<QuantityDialogComponent>>(MatDialogRef);
+  private dialogRef =
+    inject<MatDialogRef<QuantityDialogComponent>>(MatDialogRef);
   readonly data = signal<QuantityDialogData>(inject(MAT_DIALOG_DATA));
 
-  title = computed(() => this.data().title)
-  cmdLabel = computed(() => this.data().label ? this.data().label : "Actualizar")
+  title = computed(() => this.data().title);
+  cmdLabel = computed(() =>
+    this.data().label ? this.data().label : "Actualizar",
+  );
 
   quantityForm: FormGroup;
   quantity = 0;
 
   constructor() {
-    const initialValue = this.data().quantity ? "" + this.data().quantity : ""
+    const initialValue = this.data().quantity ? "" + this.data().quantity : "";
     this.quantityForm = this.fb.group({
       quantity: [initialValue, Validators.required],
     });
@@ -58,11 +73,10 @@ export class QuantityDialogComponent {
   register() {
     this.dialogRef.close(this.quantity);
   }
-
 }
 
 export interface QuantityDialogData {
-  title?: string,
-  label?: string,
-  quantity?: number
+  title?: string;
+  label?: string;
+  quantity?: number;
 }

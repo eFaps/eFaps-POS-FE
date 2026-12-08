@@ -119,7 +119,7 @@ export class PosComponent implements AfterContentChecked, OnInit, OnDestroy {
   private requiresContact = false;
   private closing = false;
   private dialogRef: MatDialogRef<ContactDialogComponent, any> | undefined;
- 
+
   constructor() {
     effect(() => {
       let value = this.shoutOut();

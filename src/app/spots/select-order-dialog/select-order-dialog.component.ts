@@ -1,10 +1,11 @@
-import {
-  Component,
-  OnInit,
-  inject
-} from "@angular/core";
+import { Component, OnInit, inject } from "@angular/core";
 import { MatFabButton } from "@angular/material/button";
-import { MAT_DIALOG_DATA, MatDialogContent, MatDialogRef, MatDialogTitle } from "@angular/material/dialog";
+import {
+  MAT_DIALOG_DATA,
+  MatDialogContent,
+  MatDialogRef,
+  MatDialogTitle,
+} from "@angular/material/dialog";
 import { MatIcon } from "@angular/material/icon";
 import { Order } from "@efaps/pos-library";
 

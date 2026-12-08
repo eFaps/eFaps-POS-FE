@@ -12,11 +12,11 @@ import {
   WorkspaceFlag,
   WorkspaceService,
 } from "@efaps/pos-library";
+import { Observable, Observer } from "rxjs";
 
 import { SelectOrderDialogComponent } from "./select-order-dialog/select-order-dialog.component";
 import { SpotDialogComponent } from "./spot-dialog/spot-dialog.component";
 import { QuantityDialogComponent } from "@shared/quantity-dialog/quantity-dialog.component";
-import { Observable, Observer } from "rxjs";
 
 @Directive()
 export abstract class AbstractSpotPicker implements OnInit {
@@ -30,13 +30,12 @@ export abstract class AbstractSpotPicker implements OnInit {
 
   constructor() {
     effect(() => {
-      const ws = this.workspaceService.current()
+      const ws = this.workspaceService.current();
       if (ws) {
         this.registerGuests = hasFlag(ws, WorkspaceFlag.registerGuests);
       }
     });
   }
-
 
   selectSpot(spot: Spot) {
     if (spot.orders && spot.orders.length > 0) {
@@ -62,19 +61,18 @@ export abstract class AbstractSpotPicker implements OnInit {
           data: {
             title: "Registrar comensales",
             label: "Registrar",
-          }
+          },
         });
         dialogRef.afterClosed().subscribe({
           next: (data) => {
             if (data) {
-              this.createAndNavigate(spot, data)
+              this.createAndNavigate(spot, data);
             }
-          }
-        })
+          },
+        });
       } else {
-        this.createAndNavigate(spot)
+        this.createAndNavigate(spot);
       }
-
     }
   }
 
@@ -93,14 +91,13 @@ export abstract class AbstractSpotPicker implements OnInit {
       taxes: [],
       spot: spot,
       discount: null,
-      guests: guests
+      guests: guests,
     };
     this.documentService.createOrder(order).subscribe((_order) => {
       this.posService.setOrder(_order);
       this.router.navigate(["/pos"]);
     });
   }
-
 
   showSwapModal() {
     const dialogRef = this.dialog.open(SpotDialogComponent, {
@@ -113,49 +110,48 @@ export abstract class AbstractSpotPicker implements OnInit {
     });
   }
 
-  ngOnInit(): void { }
+  ngOnInit(): void {}
 
   abstract getSpotConfig(): SpotConfig;
 
-
   guests(spot: Spot): number {
-    let guests = 0
+    let guests = 0;
     if (spot.orders && spot.orders.length > 0) {
-      spot.orders.forEach(it => {
+      spot.orders.forEach((it) => {
         if (it.guests) {
-          guests = guests + it.guests
+          guests = guests + it.guests;
         }
-      })
+      });
     }
-    return guests
+    return guests;
   }
 
   updateGuests(spot: Spot) {
     return new Observable((observer) => {
       if (spot.orders!.length == 1) {
-        const order = spot.orders![0]
+        const order = spot.orders![0];
         const dialogRef = this.dialog.open(QuantityDialogComponent, {
           data: {
             title: "Registrar comensales",
             label: "Registrar",
-            quantity: order.guests
-          }
+            quantity: order.guests,
+          },
         });
         dialogRef.afterClosed().subscribe({
           next: (quantity) => {
             if (quantity && quantity != order.guests) {
-              order.guests = quantity
+              order.guests = quantity;
               this.documentService.updateOrder(order).subscribe({
-                next: order => {
+                next: (order) => {
                   observer.next(order);
                   observer.complete();
-                }
-              })
+                },
+              });
             } else {
               observer.complete();
             }
-          }
-        })
+          },
+        });
       } else if (spot.orders!.length > 1) {
         const dialogRef = this.dialog.open(SelectOrderDialogComponent, {
           data: spot.orders,
@@ -167,24 +163,24 @@ export abstract class AbstractSpotPicker implements OnInit {
                 data: {
                   title: "Registrar comensales",
                   label: "Registrar",
-                  quantity: order.guests
-                }
+                  quantity: order.guests,
+                },
               });
               dialogRef.afterClosed().subscribe({
                 next: (quantity) => {
                   if (quantity && quantity != order.guests) {
-                    order.guests = quantity
+                    order.guests = quantity;
                     this.documentService.updateOrder(order).subscribe({
-                      next: order => {
+                      next: (order) => {
                         observer.next(order);
                         observer.complete();
-                      }
-                    })
+                      },
+                    });
                   } else {
                     observer.complete();
                   }
-                }
-              })
+                },
+              });
             } else {
               observer.complete();
             }
@@ -195,5 +191,4 @@ export abstract class AbstractSpotPicker implements OnInit {
       }
     });
   }
-
 }

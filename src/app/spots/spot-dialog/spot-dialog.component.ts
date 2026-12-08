@@ -29,7 +29,7 @@ import { Subscription } from "rxjs";
     MatDialogContent,
     MatFabButton,
     TranslatePipe,
-    MatDialogTitle
+    MatDialogTitle,
   ],
 })
 export class SpotDialogComponent implements OnInit, OnDestroy {

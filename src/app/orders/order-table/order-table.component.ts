@@ -133,11 +133,20 @@ export class OrderTableComponent implements OnInit, OnDestroy {
       this.displayedColumns.splice(this.displayedColumns.length - 1, 0, "spot");
     }
 
-    if (this.workspaceService.current() && hasFlag(this.workspaceService.current()!, WorkspaceFlag.registerGuests)) {
-      if (this.displayedColumns.findIndex((key) => {
-        return key == "guests";
-      }) < 0) {
-        this.displayedColumns.splice(this.displayedColumns.length - 1, 0, "guests");
+    if (
+      this.workspaceService.current() &&
+      hasFlag(this.workspaceService.current()!, WorkspaceFlag.registerGuests)
+    ) {
+      if (
+        this.displayedColumns.findIndex((key) => {
+          return key == "guests";
+        }) < 0
+      ) {
+        this.displayedColumns.splice(
+          this.displayedColumns.length - 1,
+          0,
+          "guests",
+        );
       }
     }
 

@@ -1,32 +1,33 @@
 <div class="footer" [ngClass]="{ sticky: sticky() }">
   @if (assignSeller) {
-
-  <button mat-fab extended color="primary" class="employee-btn" (click)="assignSellerDialog()">
-    <mat-icon>person_pin</mat-icon>
-    @if (seller()) {
-    <span class="sellerLabel">{{ seller().firstName }} {{ seller().surName }}</span>
-    }
-  </button>
-
+    <button mat-fab extended color="primary" class="employee-btn" (click)="assignSellerDialog()">
+      <mat-icon>person_pin</mat-icon>
+      @if (seller()) {
+        <span class="sellerLabel">{{ seller().firstName }} {{ seller().surName }}</span>
+      }
+    </button>
   }
   @if (registerGuests()) {
-  <button mat-fab extended color="primary" class="employee-btn" (click)="registerGuestsDialog()">
-    <span class="guests">{{ guests() ? guests() : "-" }}<mat-icon>groups_2</mat-icon></span>
-  </button>
+    <button mat-fab extended color="primary" class="employee-btn" (click)="registerGuestsDialog()">
+      <span class="guests">{{ guests() ? guests() : "-" }}<mat-icon>groups_2</mat-icon></span>
+    </button>
   }
 
   @if (!hasOrder()) {
-  <button mat-fab color="primary" (click)="createOrder()" [disabled]="disabled()">
-    Order
-  </button>
+    <button mat-fab color="primary" (click)="createOrder()" [disabled]="disabled()">Order</button>
   }
   @if (hasOrder()) {
-  <button mat-fab extended color="primary" (click)="updateOrder()" translate
-    [translateParams]="{ number: 'currentOrder().number' }">
-    {{ "CMD.UPDATEORDER" | translate: currentOrder() }}
-    @if (currentOrder()?.spot !== null) {
-    <span> - {{ currentOrder()?.spot?.label }}</span>
-    }
-  </button>
+    <button
+      mat-fab
+      extended
+      color="primary"
+      (click)="updateOrder()"
+      translate
+      [translateParams]="{ number: 'currentOrder().number' }">
+      {{ "CMD.UPDATEORDER" | translate: currentOrder() }}
+      @if (currentOrder()?.spot !== null) {
+        <span> - {{ currentOrder()?.spot?.label }}</span>
+      }
+    </button>
   }
 </div>

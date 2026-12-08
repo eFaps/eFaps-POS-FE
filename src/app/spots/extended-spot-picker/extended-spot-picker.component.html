@@ -1,10 +1,13 @@
-<mat-tab-group [class.header-less-tabs]="floors().length <= 1" animationDuration="0ms" dynamicHeight>
+<mat-tab-group
+  [class.header-less-tabs]="floors().length <= 1"
+  animationDuration="0ms"
+  dynamicHeight>
   @for (floor of floors(); track floor; let i = $index) {
     <mat-tab label="{{ floor?.name }}">
       <div class="floor" [class.sidenav]="sidenav" [style.background-image]="image(floor)">
         @for (spot of floor.spots; track spot; let i = $index) {
           <button
-            mat-fab 
+            mat-fab
             extended
             class="{{ spot.orders && spot.orders.length > 0 ? 'active' : '' }}"
             cdkDrag
@@ -16,12 +19,12 @@
             [style.left]="getLeft(i)"
             [style.top]="getTop(i)"
             (click)="selectSpot(spot)"
-            matBadge="{{spot.orders.length}}"
+            matBadge="{{ spot.orders.length }}"
             [matBadgeHidden]="spot.orders.length < 2">
             <div class="buttonLabel">
-             <span>{{ spot.label }}</span> 
-             @if (guests(spot) > 0) {
-             <span class="guests">{{guests(spot)}}<mat-icon>groups_2</mat-icon></span>
+              <span>{{ spot.label }}</span>
+              @if (guests(spot) > 0) {
+                <span class="guests">{{ guests(spot) }}<mat-icon>groups_2</mat-icon></span>
               }
             </div>
           </button>
@@ -31,7 +34,7 @@
   }
 </mat-tab-group>
 <div class="buttons">
-   <button
+  <button
     mat-fab
     (click)="togglEditMode()"
     class="{{ editMode() ? 'active' : '' }}"
@@ -40,14 +43,14 @@
     <mat-icon>edit</mat-icon>
   </button>
   @if (registerGuests) {
-  <button
-    mat-fab
-    (click)="toggleGuestsMode()"
-    class="{{ guestsMode() ? 'active' : '' }}"
-    [disabled]="editMode() || splitMode()"
-    matTooltip="Editar comensales">
-    <mat-icon>groups_2</mat-icon>
-  </button>
+    <button
+      mat-fab
+      (click)="toggleGuestsMode()"
+      class="{{ guestsMode() ? 'active' : '' }}"
+      [disabled]="editMode() || splitMode()"
+      matTooltip="Editar comensales">
+      <mat-icon>groups_2</mat-icon>
+    </button>
   }
   <button
     mat-fab
@@ -66,4 +69,3 @@
     <mat-icon>swap_horiz</mat-icon>
   </button>
 </div>
-

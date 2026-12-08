@@ -1,10 +1,6 @@
 import { CdkDrag, CdkDragEnd } from "@angular/cdk/drag-drop";
-import {
-  Component,
-  OnInit,
-  inject,
-  signal
-} from "@angular/core";
+import { Component, OnInit, inject, signal } from "@angular/core";
+import { MatBadge } from "@angular/material/badge";
 import { MatFabButton } from "@angular/material/button";
 import { MatIcon } from "@angular/material/icon";
 import { MatSnackBar } from "@angular/material/snack-bar";
@@ -26,7 +22,6 @@ import { forkJoin } from "rxjs";
 
 import { AbstractSpotPicker } from "../abstract-spot-picker";
 import { SplitDialogComponent } from "../split-dialog/split-dialog.component";
-import { MatBadge } from "@angular/material/badge";
 
 @Component({
   selector: "app-extended-spot-picker",
@@ -41,12 +36,13 @@ import { MatBadge } from "@angular/material/badge";
     MatIcon,
     TranslatePipe,
     MatIcon,
-    MatBadge
+    MatBadge,
   ],
 })
 export class ExtendedSpotPickerComponent
   extends AbstractSpotPicker
-  implements OnInit {
+  implements OnInit
+{
   private spotService = inject(SpotService);
   private imageService = inject(ImageService);
   private sanitizer = inject(DomSanitizer);
@@ -103,13 +99,13 @@ export class ExtendedSpotPickerComponent
     if (this.guestsMode()) {
       if (spot.orders && spot.orders.length > 0) {
         this.updateGuests(spot).subscribe({
-          next: order => {
+          next: (order) => {
             if (order) {
               this.load();
-              this.guestsMode.set(false)
+              this.guestsMode.set(false);
             }
-          }
-        })
+          },
+        });
       } else {
         this.snackBar.open("No selecionable", "", {
           duration: 3000,

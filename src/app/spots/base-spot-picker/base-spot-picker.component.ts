@@ -1,16 +1,8 @@
-import {
-  Component,
-  OnInit,
-  inject,
-} from "@angular/core";
+import { Component, OnInit, inject } from "@angular/core";
 import { MatFabButton } from "@angular/material/button";
 import { MatIcon } from "@angular/material/icon";
 import { MatTooltip } from "@angular/material/tooltip";
-import {
-  Spot,
-  SpotConfig,
-  SpotService,
-} from "@efaps/pos-library";
+import { Spot, SpotConfig, SpotService } from "@efaps/pos-library";
 import { TranslatePipe } from "@ngx-translate/core";
 
 import { AbstractSpotPicker } from "../abstract-spot-picker";
@@ -28,7 +20,6 @@ export class BaseSpotPickerComponent
   private spotService = inject(SpotService);
 
   spots: Spot[] = [];
-  
 
   override ngOnInit() {
     this.spotService.getSpots().subscribe((_spots) => {

@@ -6,10 +6,11 @@ import {
   inject,
   effect,
   signal,
-  computed
+  computed,
 } from "@angular/core";
 import { MatButton, MatFabButton } from "@angular/material/button";
 import { MatDialog } from "@angular/material/dialog";
+import { MatIcon } from "@angular/material/icon";
 import { MatSnackBar } from "@angular/material/snack-bar";
 import { Router } from "@angular/router";
 import {
@@ -33,15 +34,24 @@ import {
 import { TranslateDirective, TranslatePipe } from "@ngx-translate/core";
 
 import { OrderDialogComponent } from "../order-dialog/order-dialog.component";
-import { MatIcon } from "@angular/material/icon";
-import { EmployeeDialogComponent, EmployeeDialogData } from "@shared/employee-dialog/employee-dialog.component";
+import {
+  EmployeeDialogComponent,
+  EmployeeDialogData,
+} from "@shared/employee-dialog/employee-dialog.component";
 import { QuantityDialogComponent } from "@shared/quantity-dialog/quantity-dialog.component";
 
 @Component({
   selector: "app-commands",
   templateUrl: "./commands.component.html",
   styleUrls: ["./commands.component.scss"],
-  imports: [NgClass, MatButton, TranslateDirective, TranslatePipe, MatFabButton, MatIcon],
+  imports: [
+    NgClass,
+    MatButton,
+    TranslateDirective,
+    TranslatePipe,
+    MatFabButton,
+    MatIcon,
+  ],
 })
 export class CommandsComponent implements OnInit {
   private router = inject(Router);
@@ -58,35 +68,37 @@ export class CommandsComponent implements OnInit {
   private userService = inject(UserService);
   private employeeService = inject(EmployeeService);
 
-  disabled = signal<boolean>(false)
-  sticky = signal<boolean>(false)
-  assignSeller = signal<boolean>(false)
-  registerGuests = signal<boolean>(false)
-  seller = signal<Employee | undefined>(undefined)
+  disabled = signal<boolean>(false);
+  sticky = signal<boolean>(false);
+  assignSeller = signal<boolean>(false);
+  registerGuests = signal<boolean>(false);
+  seller = signal<Employee | undefined>(undefined);
 
-  currentOrder = computed(() => this.posService.order())
-  hasOrder = computed(() => this.posService.order() != undefined)
-  guests = computed(() => this.posService.guests())
+  currentOrder = computed(() => this.posService.order());
+  hasOrder = computed(() => this.posService.order() != undefined);
+  guests = computed(() => this.posService.guests());
 
   showInventory = false;
 
   constructor() {
     effect(() => {
-      const ws = this.workspaceService.current()
+      const ws = this.workspaceService.current();
       if (ws) {
         this.evalWorkspace(ws);
       }
     });
     effect(() => {
-      const seller = this.seller()
-      this.posService.removeEmployeeRelationsByType(EmployeeRelationType.SELLER);
+      const seller = this.seller();
+      this.posService.removeEmployeeRelationsByType(
+        EmployeeRelationType.SELLER,
+      );
       if (seller) {
         this.posService.addEmployeeRelation({
           employeeOid: seller.oid,
           type: EmployeeRelationType.SELLER,
         });
       }
-    })
+    });
     effect(() => {
       const order = this.posService.order();
       if (order) {
@@ -99,18 +111,17 @@ export class CommandsComponent implements OnInit {
               .getEmployee(relations[0].employeeOid)
               .subscribe({
                 next: (employee) => this.seller.set(employee),
-              })
+              });
           }
         }
       }
-    })
+    });
   }
 
   ngOnInit() {
     this.showInventory = this.workspaceService.showInventory();
-    this.posService.currentTicket.subscribe(
-      (ticket) =>
-        this.disabled.set(!(ticket.length > 0 && this.validateTicket(ticket)))
+    this.posService.currentTicket.subscribe((ticket) =>
+      this.disabled.set(!(ticket.length > 0 && this.validateTicket(ticket))),
     );
   }
 
@@ -121,14 +132,12 @@ export class CommandsComponent implements OnInit {
       this.userService.current().subscribe({
         next: (user) => {
           if (user.employeeOid) {
-            this.employeeService
-              .getEmployee(user.employeeOid)
-              .subscribe({
-                next: (employee) => this.seller.set(employee),
-              });
+            this.employeeService.getEmployee(user.employeeOid).subscribe({
+              next: (employee) => this.seller.set(employee),
+            });
           }
         },
-      })
+      });
     }
   }
 
@@ -233,14 +242,14 @@ export class CommandsComponent implements OnInit {
       data: {
         title: "Registrar comensales",
         label: "Registrar",
-        quantity: this.guests() ? this.guests() : undefined
-      }
+        quantity: this.guests() ? this.guests() : undefined,
+      },
     });
 
     dialogRef.afterClosed().subscribe({
       next: (quantity: number) => {
         if (quantity && this.guests() != quantity) {
-            this.posService.guests.set(quantity)
+          this.posService.guests.set(quantity);
         }
       },
     });

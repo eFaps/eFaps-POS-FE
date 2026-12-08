@@ -20,10 +20,10 @@
         .buttonLabel {
           display: flex;
           flex-direction: column;
-          font-weight: bold;  
+          font-weight: bold;
 
           .guests {
-            font-weight: normal;  
+            font-weight: normal;
             display: flex;
             flex-direction: row;
             align-items: center;
@@ -31,7 +31,6 @@
           }
         }
       }
-
     }
   }
 }
@@ -43,17 +42,20 @@
 }
 
 .buttons {
-   position: absolute;
-   right: 5px;
-   bottom: 5px;
-   padding: 5px;
-   display: flex;
-   flex-direction: row;
-   column-gap: 5px;
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  padding: 5px;
+  display: flex;
+  flex-direction: row;
+  column-gap: 5px;
 }
 
 .active {
-  @include mat.fab-overrides((container-color: var(--mat-sys-on-primary-container),
+  @include mat.fab-overrides(
+    (
+      container-color: var(--mat-sys-on-primary-container),
       foreground-color: var(--mat-sys-primary-container),
-    ));
+    )
+  );
 }
