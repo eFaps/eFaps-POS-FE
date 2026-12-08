@@ -8,7 +8,7 @@
             extended
             class="{{ spot.orders && spot.orders.length > 0 ? 'active' : '' }}"
             cdkDrag
-            [cdkDragDisabled]="!editMode"
+            [cdkDragDisabled]="!editMode()"
             (cdkDragEnded)="dragEnded($event)"
             [cdkDragData]="spot"
             cdkDragBoundary=".floor"
@@ -30,31 +30,40 @@
     </mat-tab>
   }
 </mat-tab-group>
-<div class="editModeButton">
-  <button
+<div class="buttons">
+   <button
     mat-fab
     (click)="togglEditMode()"
-    class="{{ editMode ? 'active' : '' }}"
+    class="{{ editMode() ? 'active' : '' }}"
+    [disabled]="guestsMode() || splitMode()"
     matTooltip="Edit Mode">
     <mat-icon>edit</mat-icon>
   </button>
-</div>
-<div class="split">
+  @if (registerGuests) {
+  <button
+    mat-fab
+    (click)="toggleGuestsMode()"
+    class="{{ guestsMode() ? 'active' : '' }}"
+    [disabled]="editMode() || splitMode()"
+    matTooltip="Editar comensales">
+    <mat-icon>groups_2</mat-icon>
+  </button>
+  }
   <button
     mat-fab
     (click)="toggleSplitMode()"
-    class="{{ splitMode ? 'active' : '' }}"
+    class="{{ splitMode() ? 'active' : '' }}"
+    [disabled]="editMode() || guestsMode()"
     matTooltip="{{ 'SPOT.SPLIT.CMD' | translate }}">
     <mat-icon>open_with</mat-icon>
   </button>
-</div>
-<div class="swap">
   <button
     (click)="showSwapModal()"
     mat-fab
     color="primary"
+    [disabled]="editMode() || guestsMode() || splitMode()"
     matTooltip="{{ 'SPOT.SWAP.CMD' | translate }}">
     <mat-icon>swap_horiz</mat-icon>
   </button>
-  <div></div>
 </div>
+

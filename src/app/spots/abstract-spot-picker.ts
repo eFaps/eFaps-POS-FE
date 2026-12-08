@@ -5,6 +5,7 @@ import {
   DocStatus,
   DocumentService,
   hasFlag,
+  Order,
   PosService,
   Spot,
   SpotConfig,
@@ -14,7 +15,8 @@ import {
 
 import { SelectOrderDialogComponent } from "./select-order-dialog/select-order-dialog.component";
 import { SpotDialogComponent } from "./spot-dialog/spot-dialog.component";
-import { RegisterGuestsDialogComponent } from "@app/spots/register-guests-dialog/register-guests-dialog.component";
+import { QuantityDialogComponent } from "@shared/quantity-dialog/quantity-dialog.component";
+import { Observable, Observer } from "rxjs";
 
 @Directive()
 export abstract class AbstractSpotPicker implements OnInit {
@@ -56,8 +58,11 @@ export abstract class AbstractSpotPicker implements OnInit {
       }
     } else {
       if (this.registerGuests) {
-        const dialogRef = this.dialog.open(RegisterGuestsDialogComponent, {
-          data: spot.orders,
+        const dialogRef = this.dialog.open(QuantityDialogComponent, {
+          data: {
+            title: "Registrar comensales",
+            label: "Registrar",
+          }
         });
         dialogRef.afterClosed().subscribe({
           next: (data) => {
@@ -124,4 +129,71 @@ export abstract class AbstractSpotPicker implements OnInit {
     }
     return guests
   }
+
+  updateGuests(spot: Spot) {
+    return new Observable((observer) => {
+      if (spot.orders!.length == 1) {
+        const order = spot.orders![0]
+        const dialogRef = this.dialog.open(QuantityDialogComponent, {
+          data: {
+            title: "Registrar comensales",
+            label: "Registrar",
+            quantity: order.guests
+          }
+        });
+        dialogRef.afterClosed().subscribe({
+          next: (quantity) => {
+            if (quantity && quantity != order.guests) {
+              order.guests = quantity
+              this.documentService.updateOrder(order).subscribe({
+                next: order => {
+                  observer.next(order);
+                  observer.complete();
+                }
+              })
+            } else {
+              observer.complete();
+            }
+          }
+        })
+      } else if (spot.orders!.length > 1) {
+        const dialogRef = this.dialog.open(SelectOrderDialogComponent, {
+          data: spot.orders,
+        });
+        dialogRef.afterClosed().subscribe({
+          next: (order) => {
+            if (order) {
+              const dialogRef = this.dialog.open(QuantityDialogComponent, {
+                data: {
+                  title: "Registrar comensales",
+                  label: "Registrar",
+                  quantity: order.guests
+                }
+              });
+              dialogRef.afterClosed().subscribe({
+                next: (quantity) => {
+                  if (quantity && quantity != order.guests) {
+                    order.guests = quantity
+                    this.documentService.updateOrder(order).subscribe({
+                      next: order => {
+                        observer.next(order);
+                        observer.complete();
+                      }
+                    })
+                  } else {
+                    observer.complete();
+                  }
+                }
+              })
+            } else {
+              observer.complete();
+            }
+          },
+        });
+      } else {
+        observer.complete();
+      }
+    });
+  }
+
 }

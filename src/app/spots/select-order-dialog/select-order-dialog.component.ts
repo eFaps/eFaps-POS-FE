@@ -1,19 +1,18 @@
 import {
   Component,
   OnInit,
-  inject,
-  ChangeDetectionStrategy,
+  inject
 } from "@angular/core";
 import { MatFabButton } from "@angular/material/button";
-import { MAT_DIALOG_DATA, MatDialogRef } from "@angular/material/dialog";
+import { MAT_DIALOG_DATA, MatDialogContent, MatDialogRef, MatDialogTitle } from "@angular/material/dialog";
+import { MatIcon } from "@angular/material/icon";
 import { Order } from "@efaps/pos-library";
 
 @Component({
   selector: "app-select-order-dialog",
   templateUrl: "./select-order-dialog.component.html",
   styleUrls: ["./select-order-dialog.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [MatFabButton],
+  imports: [MatFabButton, MatDialogTitle, MatDialogContent, MatIcon],
 })
 export class SelectOrderDialogComponent implements OnInit {
   private dialogRef =

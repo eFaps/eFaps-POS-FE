@@ -10,5 +10,20 @@
     button {
       margin: 5px;
     }
+
+    .buttonLabel {
+      display: flex;
+      flex-direction: column;
+      font-weight: bold;
+      align-items: center;
+
+      .guests {
+        font-weight: normal;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        column-gap: 5px;
+      }
+    }
   }
 }

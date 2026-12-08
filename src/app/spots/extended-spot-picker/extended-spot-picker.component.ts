@@ -46,8 +46,7 @@ import { MatBadge } from "@angular/material/badge";
 })
 export class ExtendedSpotPickerComponent
   extends AbstractSpotPicker
-  implements OnInit
-{
+  implements OnInit {
   private spotService = inject(SpotService);
   private imageService = inject(ImageService);
   private sanitizer = inject(DomSanitizer);
@@ -55,12 +54,17 @@ export class ExtendedSpotPickerComponent
 
   spotsLayout: SpotsLayout | undefined;
   floors = signal<Floor[]>([]);
-  editMode = false;
-  splitMode = false;
+  editMode = signal<boolean>(false);
+  splitMode = signal<boolean>(false);
+  guestsMode = signal<boolean>(false);
   sidenav = false;
   images = new Map<string, string>();
 
   override ngOnInit() {
+    this.load();
+  }
+
+  load() {
     this.spotService.getLayout().subscribe({
       next: (layout) => {
         this.spotsLayout = layout;
@@ -84,22 +88,41 @@ export class ExtendedSpotPickerComponent
   }
 
   togglEditMode() {
-    this.editMode = !this.editMode;
+    this.editMode.set(!this.editMode());
   }
 
   toggleSplitMode() {
-    this.splitMode = !this.splitMode;
+    this.splitMode.set(!this.splitMode());
+  }
+
+  toggleGuestsMode() {
+    this.guestsMode.set(!this.guestsMode());
   }
 
   override selectSpot(spot: Spot) {
-    if (this.splitMode) {
+    if (this.guestsMode()) {
+      if (spot.orders && spot.orders.length > 0) {
+        this.updateGuests(spot).subscribe({
+          next: order => {
+            if (order) {
+              this.load();
+              this.guestsMode.set(false)
+            }
+          }
+        })
+      } else {
+        this.snackBar.open("No selecionable", "", {
+          duration: 3000,
+        });
+      }
+    } else if (this.splitMode()) {
       if (spot.orders && spot.orders.length > 0) {
         const dialogRef = this.dialog.open(SplitDialogComponent, {
           data: spot,
         });
         dialogRef.afterClosed().subscribe({
           next: (quantity) => {
-            this.splitMode = false;
+            this.splitMode.set(false);
             const orders2create = [];
             for (let i = spot.orders!.length; i < quantity; i++) {
               const order: Order = {
@@ -137,7 +160,7 @@ export class ExtendedSpotPickerComponent
           duration: 3000,
         });
       }
-    } else if (!this.editMode) {
+    } else if (!this.editMode()) {
       super.selectSpot(spot);
     }
   }
@@ -160,7 +183,7 @@ export class ExtendedSpotPickerComponent
   }
 
   getTop(i: number) {
-    var mul = 0;
+    let mul = 0;
     while (i > 9) {
       i = i - 10;
       mul++;
