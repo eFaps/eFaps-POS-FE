@@ -19,8 +19,8 @@
             [style.left]="getLeft(i)"
             [style.top]="getTop(i)"
             (click)="selectSpot(spot)"
-            matBadge="{{ spot.orders.length }}"
-            [matBadgeHidden]="spot.orders.length < 2">
+            matBadge="{{ spot.orders?.length }}"
+            [matBadgeHidden]="spot.orders ? spot.orders?.length < 2 : true">
             <div class="buttonLabel">
               <span>{{ spot.label }}</span>
               @if (guests(spot) > 0) {

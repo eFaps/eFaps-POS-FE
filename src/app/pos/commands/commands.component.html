@@ -1,9 +1,9 @@
 <div class="footer" [ngClass]="{ sticky: sticky() }">
-  @if (assignSeller) {
+  @if (assignSeller()) {
     <button mat-fab extended color="primary" class="employee-btn" (click)="assignSellerDialog()">
       <mat-icon>person_pin</mat-icon>
       @if (seller()) {
-        <span class="sellerLabel">{{ seller().firstName }} {{ seller().surName }}</span>
+        <span class="sellerLabel">{{ seller()!.firstName }} {{ seller()!.surName }}</span>
       }
     </button>
   }

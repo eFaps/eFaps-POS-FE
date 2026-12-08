@@ -46,7 +46,6 @@ import { QuantityDialogComponent } from "@shared/quantity-dialog/quantity-dialog
   styleUrls: ["./commands.component.scss"],
   imports: [
     NgClass,
-    MatButton,
     TranslateDirective,
     TranslatePipe,
     MatFabButton,
@@ -57,7 +56,6 @@ export class CommandsComponent implements OnInit {
   private router = inject(Router);
   private snackBar = inject(MatSnackBar);
   private dialog = inject(MatDialog);
-  private el = inject(ElementRef);
 
   private authService = inject(AuthService);
   private posService = inject(PosService);
