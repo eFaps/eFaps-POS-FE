@@ -4,9 +4,9 @@
       <div class="floor" [class.sidenav]="sidenav" [style.background-image]="image(floor)">
         @for (spot of floor.spots; track spot; let i = $index) {
           <button
-            mat-fab
+            mat-fab 
+            extended
             class="{{ spot.orders && spot.orders.length > 0 ? 'active' : '' }}"
-            (click)="selectSpot(spot)"
             cdkDrag
             [cdkDragDisabled]="!editMode"
             (cdkDragEnded)="dragEnded($event)"
@@ -14,8 +14,17 @@
             cdkDragBoundary=".floor"
             [cdkDragFreeDragPosition]="spot.position!"
             [style.left]="getLeft(i)"
-            [style.top]="getTop(i)">
-            {{ spot.label }}
+            [style.top]="getTop(i)"
+            (click)="selectSpot(spot)"
+            matBadge="{{spot.orders.length}}"
+            [matBadgeHidden]="spot.orders.length < 2">
+            <div class="buttonLabel">
+             <span>{{ spot.label }}</span> 
+             @if (guests(spot) > 0) {
+             <span class="guests">2 <mat-icon>groups_2</mat-icon></span>
+              
+              }
+            </div>
           </button>
         }
       </div>

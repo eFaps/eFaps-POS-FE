@@ -2,6 +2,7 @@
 
 .mat-mdc-tab-group {
   height: 100%;
+
   ::ng-deep .mat-mdc-tab-body-wrapper {
     flex: 1 1 100%;
 
@@ -15,7 +16,22 @@
 
       button {
         position: absolute;
+
+        .buttonLabel {
+          display: flex;
+          flex-direction: column;
+          font-weight: bold;  
+
+          .guests {
+            font-weight: normal;  
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            column-gap: 5px;
+          }
+        }
       }
+
     }
   }
 }
@@ -66,10 +82,7 @@
 }
 
 .active {
-  @include mat.fab-overrides(
-    (
-      container-color: var(--mat-sys-on-primary-container),
+  @include mat.fab-overrides((container-color: var(--mat-sys-on-primary-container),
       foreground-color: var(--mat-sys-primary-container),
-    )
-  );
+    ));
 }

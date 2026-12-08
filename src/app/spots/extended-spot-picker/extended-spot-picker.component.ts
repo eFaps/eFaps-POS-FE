@@ -26,6 +26,7 @@ import { forkJoin } from "rxjs";
 
 import { AbstractSpotPicker } from "../abstract-spot-picker";
 import { SplitDialogComponent } from "../split-dialog/split-dialog.component";
+import { MatBadge } from "@angular/material/badge";
 
 @Component({
   selector: "app-extended-spot-picker",
@@ -39,6 +40,8 @@ import { SplitDialogComponent } from "../split-dialog/split-dialog.component";
     MatTooltip,
     MatIcon,
     TranslatePipe,
+    MatIcon,
+    MatBadge
   ],
 })
 export class ExtendedSpotPickerComponent

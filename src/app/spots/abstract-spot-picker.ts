@@ -60,8 +60,10 @@ export abstract class AbstractSpotPicker implements OnInit {
           data: spot.orders,
         });
         dialogRef.afterClosed().subscribe({
-          next: _ => {
-            this.createAndNavigate(spot)
+          next: (data) => {
+            if (data) {
+              this.createAndNavigate(spot, data)
+            }
           }
         })
       } else {
@@ -71,7 +73,7 @@ export abstract class AbstractSpotPicker implements OnInit {
     }
   }
 
-  private createAndNavigate(spot: Spot) {
+  private createAndNavigate(spot: Spot, guests?: number) {
     const order = {
       id: null,
       oid: null,
@@ -86,6 +88,7 @@ export abstract class AbstractSpotPicker implements OnInit {
       taxes: [],
       spot: spot,
       discount: null,
+      guests: guests
     };
     this.documentService.createOrder(order).subscribe((_order) => {
       this.posService.setOrder(_order);
@@ -108,4 +111,17 @@ export abstract class AbstractSpotPicker implements OnInit {
   ngOnInit(): void { }
 
   abstract getSpotConfig(): SpotConfig;
+
+
+  guests(spot: Spot): number {
+    let guests = 0
+    if (spot.orders && spot.orders.length > 0) {
+      spot.orders.forEach(it => {
+        if (it.guests) {
+          guests = guests + it.guests
+        }
+      })
+    }
+    return guests
+  }
 }
