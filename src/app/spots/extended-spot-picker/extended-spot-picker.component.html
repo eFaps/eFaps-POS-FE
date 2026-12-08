@@ -1,5 +1,5 @@
-<mat-tab-group [class.header-less-tabs]="floors.length <= 1" animationDuration="0ms" dynamicHeight>
-  @for (floor of floors; track floor; let i = $index) {
+<mat-tab-group [class.header-less-tabs]="floors().length <= 1" animationDuration="0ms" dynamicHeight>
+  @for (floor of floors(); track floor; let i = $index) {
     <mat-tab label="{{ floor?.name }}">
       <div class="floor" [class.sidenav]="sidenav" [style.background-image]="image(floor)">
         @for (spot of floor.spots; track spot; let i = $index) {

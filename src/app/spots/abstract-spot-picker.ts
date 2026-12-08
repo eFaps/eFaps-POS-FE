@@ -1,4 +1,4 @@
-import { Directive, OnInit } from "@angular/core";
+import { Directive, inject, OnInit } from "@angular/core";
 import { MatDialog } from "@angular/material/dialog";
 import { Router } from "@angular/router";
 import {
@@ -14,12 +14,11 @@ import { SpotDialogComponent } from "./spot-dialog/spot-dialog.component";
 
 @Directive()
 export abstract class AbstractSpotPicker implements OnInit {
-  constructor(
-    protected router: Router,
-    protected posService: PosService,
-    protected documentService: DocumentService,
-    protected dialog: MatDialog,
-  ) {}
+  protected router = inject(Router);
+   protected posService = inject(PosService);
+    protected documentService = inject(DocumentService);
+    protected dialog = inject(MatDialog);
+
 
   selectSpot(spot: Spot) {
     if (spot.orders && spot.orders.length > 0) {

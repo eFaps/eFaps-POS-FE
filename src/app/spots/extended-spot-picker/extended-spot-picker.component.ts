@@ -3,23 +3,19 @@ import {
   Component,
   OnInit,
   inject,
-  ChangeDetectionStrategy,
+  signal
 } from "@angular/core";
 import { MatFabButton } from "@angular/material/button";
-import { MatDialog } from "@angular/material/dialog";
 import { MatIcon } from "@angular/material/icon";
 import { MatSnackBar } from "@angular/material/snack-bar";
 import { MatTab, MatTabGroup } from "@angular/material/tabs";
 import { MatTooltip } from "@angular/material/tooltip";
 import { DomSanitizer } from "@angular/platform-browser";
-import { Router } from "@angular/router";
 import {
   DocStatus,
-  DocumentService,
   Floor,
   ImageService,
   Order,
-  PosService,
   Spot,
   SpotConfig,
   SpotService,
@@ -35,7 +31,6 @@ import { SplitDialogComponent } from "../split-dialog/split-dialog.component";
   selector: "app-extended-spot-picker",
   templateUrl: "./extended-spot-picker.component.html",
   styleUrls: ["./extended-spot-picker.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MatTabGroup,
     MatTab,
@@ -56,27 +51,18 @@ export class ExtendedSpotPickerComponent
   private snackBar = inject(MatSnackBar);
 
   spotsLayout: SpotsLayout | undefined;
-  floors: Floor[] = [];
+  floors = signal<Floor[]>([]);
   editMode = false;
   splitMode = false;
   sidenav = false;
-  images = new Map<String, String>();
-
-  constructor() {
-    const router = inject(Router);
-    const posService = inject(PosService);
-    const documentService = inject(DocumentService);
-    const dialog = inject(MatDialog);
-
-    super(router, posService, documentService, dialog);
-  }
+  images = new Map<string, string>();
 
   override ngOnInit() {
     this.spotService.getLayout().subscribe({
       next: (layout) => {
         this.spotsLayout = layout;
-        this.floors = layout.floors;
-        this.floors.forEach((floor) => {
+        this.floors.set(layout.floors);
+        this.floors().forEach((floor) => {
           this.imageService.getBase64Image(floor.imageOid).subscribe({
             next: (data) => this.images.set(floor.imageOid, data ? data : ""),
           });
@@ -135,7 +121,7 @@ export class ExtendedSpotPickerComponent
                 this.spotService.getLayout().subscribe({
                   next: (layout) => {
                     this.spotsLayout = layout;
-                    this.floors = layout.floors;
+                    this.floors.set(layout.floors);
                     this.router.navigate(["/spots"]);
                   },
                 });
