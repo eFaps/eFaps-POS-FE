@@ -38,12 +38,14 @@ import {
   ContactService,
   DocStatus,
   DocumentService,
+  hasFlag,
   Order,
   OrderWrapper,
   PaymentService,
   Permission,
   PosLibraryModule,
   PosService,
+  WorkspaceFlag,
   WorkspaceService,
 } from "@efaps/pos-library";
 import { TranslatePipe } from "@ngx-translate/core";
@@ -128,8 +130,17 @@ export class OrderTableComponent implements OnInit, OnDestroy {
         return key == "spot";
       }) < 0
     ) {
-      this.displayedColumns.splice(4, 0, "spot");
+      this.displayedColumns.splice(this.displayedColumns.length - 1, 0, "spot");
     }
+
+    if (this.workspaceService.current() && hasFlag(this.workspaceService.current()!, WorkspaceFlag.registerGuests)) {
+      if (this.displayedColumns.findIndex((key) => {
+        return key == "guests";
+      }) < 0) {
+        this.displayedColumns.splice(this.displayedColumns.length - 1, 0, "guests");
+      }
+    }
+
     this.isAdmin = this.authService.hasPermission(Permission.ADMIN);
     this.allowPayment =
       this.workspaceService.allowPayment() &&
@@ -262,7 +273,7 @@ export class OrderTableComponent implements OnInit, OnDestroy {
               case "spot":
                 return data.spotLabel;
               default:
-                let crit = data[sortHeaderId as keyof OrderTableRow];
+                const crit = data[sortHeaderId as keyof OrderTableRow];
                 if (typeof crit === "string") {
                   return crit;
                 } else if (typeof crit === "number") {

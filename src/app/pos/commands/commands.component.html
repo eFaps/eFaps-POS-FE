@@ -9,9 +9,9 @@
   </button>
 
   }
-  @if (registerGuests) {
-  <button mat-fab extended color="primary" class="employee-btn" (click)="assignSellerDialog()">
-    <span class="guests">{{ currentOrder().guests }}<mat-icon>groups_2</mat-icon></span>
+  @if (registerGuests()) {
+  <button mat-fab extended color="primary" class="employee-btn" (click)="registerGuestsDialog()">
+    <span class="guests">{{ guests() ? guests() : "-" }}<mat-icon>groups_2</mat-icon></span>
   </button>
   }
 

@@ -35,6 +35,7 @@ import { TranslateDirective, TranslatePipe } from "@ngx-translate/core";
 import { OrderDialogComponent } from "../order-dialog/order-dialog.component";
 import { MatIcon } from "@angular/material/icon";
 import { EmployeeDialogComponent, EmployeeDialogData } from "@shared/employee-dialog/employee-dialog.component";
+import { QuantityDialogComponent } from "@shared/quantity-dialog/quantity-dialog.component";
 
 @Component({
   selector: "app-commands",
@@ -63,9 +64,9 @@ export class CommandsComponent implements OnInit {
   registerGuests = signal<boolean>(false)
   seller = signal<Employee | undefined>(undefined)
 
-
   currentOrder = computed(() => this.posService.order())
-  hasOrder = computed(() => this.currentOrder() != undefined)
+  hasOrder = computed(() => this.posService.order() != undefined)
+  guests = computed(() => this.posService.guests())
 
   showInventory = false;
 
@@ -89,7 +90,7 @@ export class CommandsComponent implements OnInit {
     effect(() => {
       const order = this.posService.order();
       if (order) {
-         if (order?.employeeRelations) {
+        if (order?.employeeRelations) {
           const relations = order.employeeRelations.filter((relation) => {
             return relation.type == EmployeeRelationType.SELLER;
           });
@@ -222,6 +223,24 @@ export class CommandsComponent implements OnInit {
           this.seller.set(employee);
         } else if (employee === null) {
           this.seller.set(undefined);
+        }
+      },
+    });
+  }
+
+  registerGuestsDialog() {
+    const dialogRef = this.dialog.open(QuantityDialogComponent, {
+      data: {
+        title: "Registrar comensales",
+        label: "Registrar",
+        quantity: this.guests() ? this.guests() : undefined
+      }
+    });
+
+    dialogRef.afterClosed().subscribe({
+      next: (quantity: number) => {
+        if (quantity && this.guests() != quantity) {
+            this.posService.guests.set(quantity)
         }
       },
     });
