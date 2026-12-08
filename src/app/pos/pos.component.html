@@ -41,7 +41,7 @@
     </div>
   </div>
   <div class="ticket" [ngStyle]="{ 'height.px': screenHeight - 68 - 6 }">
-    <div>
+    <div #stickyTriggerDiv>
       <div class="numPad-wrapper">
         <mat-button-toggle [checked]="numPad()" (click)="toggleNumPad()">
           <mat-icon>dialpad</mat-icon>

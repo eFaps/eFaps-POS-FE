@@ -11,6 +11,9 @@ import {
   inject,
   signal,
   ChangeDetectionStrategy,
+  ElementRef,
+  viewChild,
+  AfterViewInit,
 } from "@angular/core";
 import { MatButton, MatFabButton } from "@angular/material/button";
 import { MatButtonToggle } from "@angular/material/button-toggle";
@@ -70,7 +73,16 @@ import { TotalsComponent } from "./totals/totals.component";
     CommandsComponent,
   ],
 })
-export class PosComponent implements AfterContentChecked, OnInit, OnDestroy {
+export class PosComponent
+  implements AfterContentChecked, OnInit, OnDestroy, AfterViewInit
+{
+  private stickyTriggerDiv =
+    viewChild.required<ElementRef<HTMLDivElement>>("stickyTriggerDiv");
+  private commandsComponent =
+    viewChild.required<CommandsComponent>(CommandsComponent);
+
+  divHeight = signal(0);
+
   workspaceService = inject(WorkspaceService);
   private posService = inject(PosService);
   private msgService = inject(MsgService);
@@ -79,8 +91,6 @@ export class PosComponent implements AfterContentChecked, OnInit, OnDestroy {
   private productService = inject(ProductService);
   private partListService = inject(PartListService);
   private posSyncService = inject(PosSyncService);
-  private employeeService = inject(EmployeeService);
-  private userService = inject(UserService);
   private dialog = inject(MatDialog);
   private snackBar = inject(MatSnackBar);
   private router = inject(Router);
@@ -94,6 +104,8 @@ export class PosComponent implements AfterContentChecked, OnInit, OnDestroy {
   selectedTabIndex = signal(0);
   numPad = signal<boolean>(false);
   multiplierLabel = signal<string>("");
+
+  private observer?: ResizeObserver;
 
   PosLayout = PosLayout;
   ticket: Item[] = [];
@@ -221,6 +233,22 @@ export class PosComponent implements AfterContentChecked, OnInit, OnDestroy {
     });
   }
 
+  ngAfterViewInit(): void {
+    this.observer = new ResizeObserver(([entry]) => {
+      const spaceEvalable = this.screenHeight - 68 - 6;
+      const spaceFree = spaceEvalable - entry.contentRect.height;
+
+      if (spaceFree < 50) {
+        this.commandsComponent().sticky.set(true);
+        this.stickyTriggerDiv().nativeElement.style.marginBottom = "100px";
+      } else {
+        this.commandsComponent().sticky.set(false);
+        this.stickyTriggerDiv().nativeElement.style.marginBottom = "unset";
+      }
+    });
+    this.observer.observe(this.stickyTriggerDiv().nativeElement);
+  }
+
   assignContact(update: boolean) {
     if (
       update ||
@@ -315,6 +343,7 @@ export class PosComponent implements AfterContentChecked, OnInit, OnDestroy {
     if (this.dialogRef) {
       this.dialogRef.close("OnDestroy");
     }
+    this.observer?.disconnect();
   }
 
   @HostListener("window:resize", ["$event"])

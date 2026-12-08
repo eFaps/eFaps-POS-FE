@@ -44,13 +44,7 @@ import { QuantityDialogComponent } from "@shared/quantity-dialog/quantity-dialog
   selector: "app-commands",
   templateUrl: "./commands.component.html",
   styleUrls: ["./commands.component.scss"],
-  imports: [
-    NgClass,
-    TranslateDirective,
-    TranslatePipe,
-    MatFabButton,
-    MatIcon,
-  ],
+  imports: [NgClass, TranslateDirective, TranslatePipe, MatFabButton, MatIcon],
 })
 export class CommandsComponent implements OnInit {
   private router = inject(Router);
