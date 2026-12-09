@@ -5,14 +5,13 @@ import {
   DocStatus,
   DocumentService,
   hasFlag,
-  Order,
   PosService,
   Spot,
   SpotConfig,
   WorkspaceFlag,
   WorkspaceService,
 } from "@efaps/pos-library";
-import { Observable, Observer } from "rxjs";
+import { Observable } from "rxjs";
 
 import { SelectOrderDialogComponent } from "./select-order-dialog/select-order-dialog.component";
 import { SpotDialogComponent } from "./spot-dialog/spot-dialog.component";
@@ -110,7 +109,7 @@ export abstract class AbstractSpotPicker implements OnInit {
     });
   }
 
-  ngOnInit(): void {}
+  abstract ngOnInit(): void;
 
   abstract getSpotConfig(): SpotConfig;
 

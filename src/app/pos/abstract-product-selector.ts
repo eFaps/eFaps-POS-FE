@@ -29,6 +29,13 @@ export abstract class AbstractProductSelector implements OnInit {
   protected authService = inject(AuthService);
   private translate = inject(TranslateService);
   private snackBar = inject(MatSnackBar);
+  protected workspaceService = inject(WorkspaceService);
+  protected productService = inject(ProductService);
+  protected posService = inject(PosService);
+  protected inventoryService = inject(InventoryService);
+  protected posSyncService = inject(PosSyncService);
+  protected keypadService = inject(KeypadService);
+  protected dialog = inject(MatDialog);
 
   ticket: Item[] = [];
   multiplier = 1;
@@ -37,16 +44,6 @@ export abstract class AbstractProductSelector implements OnInit {
   showInventory = false;
   scanning = false;
   _inventory: InventoryEntry[] = [];
-
-  constructor(
-    protected workspaceService: WorkspaceService,
-    protected productService: ProductService,
-    protected posService: PosService,
-    protected inventoryService: InventoryService,
-    protected posSyncService: PosSyncService,
-    protected keypadService: KeypadService,
-    protected dialog: MatDialog,
-  ) {}
 
   ngOnInit() {
     this.posService.currentTicket.subscribe(
@@ -67,7 +64,7 @@ export abstract class AbstractProductSelector implements OnInit {
       ) {
         this.selectInternal(product);
       } else if (this.authService.hasPermission(Permission.OVERWRITE_STOCK)) {
-        let msg = "Producto sin stock";
+        const msg = "Producto sin stock";
         const dialogRef = this.dialog.open(ConfirmDialogComponent, {
           data: { title: msg },
         });
@@ -84,7 +81,7 @@ export abstract class AbstractProductSelector implements OnInit {
     } else if (
       this.authService.hasPermission(Permission.IGNORE_PRODUCTSTATUS)
     ) {
-      let msg =
+      const msg =
         "Estado del producto: " +
         this.translate.instant("PRODUCTSTATUS." + product.status);
       const dialogRef = this.dialog.open(ConfirmDialogComponent, {
@@ -136,7 +133,7 @@ export abstract class AbstractProductSelector implements OnInit {
             );
           }
         },
-        error: (err: any) => {
+        error: () => {
           this.keypadService.activate();
         },
       });
@@ -146,7 +143,6 @@ export abstract class AbstractProductSelector implements OnInit {
         product.type == ProductType.INDIVIDUAL
       ) {
         const standIn = product;
-        standIn.relations;
         standIn.relations
           .filter((relation) => {
             return (

@@ -33,7 +33,7 @@ import { ThemePickerComponent } from "./theme-picker/theme-picker.component";
 
 class AuthServiceStub {
   currentEvent = new Observable();
-  hasPermission(...permissions: Permission[]): boolean {
+  hasPermission(..._permissions: Permission[]): boolean {
     return false;
   }
   getCurrentUsername(): string {
@@ -47,7 +47,9 @@ class WorkspaceServiceStub {
   }
 }
 class TranslateServiceSub {
-  use(_lang: string) {}
+  use(_lang: string) {
+    return;
+  }
 }
 class SvgIconRegistryServiceStub {
   loadSvg(): Observable<any> {
@@ -55,7 +57,9 @@ class SvgIconRegistryServiceStub {
   }
 }
 class HotkeysServiceStub {
-  add() {}
+  add() {
+    return;
+  }
   cheatSheetToggle = new Observable();
 }
 class CompanyServiceStub {

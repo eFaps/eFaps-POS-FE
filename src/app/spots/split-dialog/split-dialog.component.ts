@@ -42,7 +42,7 @@ export class SplitDialogComponent implements OnInit {
   private dialogRef = inject<MatDialogRef<SplitDialogComponent>>(MatDialogRef);
 
   quantityForm!: UntypedFormGroup;
-  quantity: number = 0;
+  quantity = 0;
 
   ngOnInit() {
     this.quantityForm = this.fb.group({

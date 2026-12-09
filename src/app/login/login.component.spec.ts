@@ -37,7 +37,6 @@ const user = {
   surName: "Lastname",
 };
 
-class MatKeyboardServiceStub {}
 class CompanyServiceStub {
   hasCompany(): boolean {
     return false;
@@ -58,7 +57,9 @@ class UserServiceStub {
   }
 }
 class AuthServiceStub {
-  logout() {}
+  logout() {
+    return;
+  }
   login(_userName: string, password: string) {
     return new Observable((observer) => {
       observer.next(password === "password");
@@ -69,10 +70,14 @@ class AuthServiceStub {
 
 class ConfigServiceStub {}
 class TranslateServiceStub {
-  instant(key: String) {}
+  instant(_key: string) {
+    return;
+  }
 }
 class WorkspaceServiceStub {
-  logout() {}
+  logout() {
+    return;
+  }
 }
 class SvgIconRegistryServiceStub {
   loadSvg(): Observable<any> {
@@ -80,7 +85,9 @@ class SvgIconRegistryServiceStub {
   }
 }
 class RouterStub {
-  navigate(path: string[]) {}
+  navigate(_path: string[]) {
+    return;
+  }
 }
 
 describe("LoginComponent", () => {

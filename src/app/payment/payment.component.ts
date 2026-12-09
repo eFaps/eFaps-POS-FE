@@ -14,7 +14,6 @@ import {
   MatFabButton,
   MatIconButton,
 } from "@angular/material/button";
-import { MatButtonToggle } from "@angular/material/button-toggle";
 import { MatDialog, MatDialogRef } from "@angular/material/dialog";
 import { MatLine } from "@angular/material/grid-list";
 import { MatIcon } from "@angular/material/icon";
@@ -55,7 +54,6 @@ import { LocalStorageService } from "ngx-localstorage";
 import { PartialObserver, Subject, Subscription, debounceTime } from "rxjs";
 
 import { ConfirmDialogComponent } from "../shared/confirm-dialog/confirm-dialog.component";
-import { ContactComponent } from "../shared/contact/contact.component";
 import { DocumentComponent } from "../shared/document/document.component";
 import {
   EmployeeDialogComponent,
@@ -466,9 +464,7 @@ export class PaymentComponent implements OnInit, OnDestroy {
   }
 
   setDocType(_docTypeIdx: DocumentType) {
-    if (DocumentType.INVOICE === _docTypeIdx) {
-    } else {
-    }
+    // intentionally a no-op: the selected type is bound via [(ngModel)]="docType"
   }
 
   printPreliminary() {
@@ -504,7 +500,7 @@ export class PaymentComponent implements OnInit, OnDestroy {
       titel: "Assignar Vendedor",
       employee: this.seller,
     };
-    let ref = this.dialog.open(EmployeeDialogComponent, {
+    const ref = this.dialog.open(EmployeeDialogComponent, {
       width: "400px",
       data,
     });
@@ -532,7 +528,7 @@ export class PaymentComponent implements OnInit, OnDestroy {
   }
 
   addNote() {
-    let ref = this.dialog.open(NoteDialogComponent, {
+    const ref = this.dialog.open(NoteDialogComponent, {
       width: "400px",
       data: this.note,
     });
@@ -559,7 +555,7 @@ export class PaymentComponent implements OnInit, OnDestroy {
   }
 
   assignContact() {
-    let ref = this.dialog.open(AssignContactDialogComponent, {
+    const ref = this.dialog.open(AssignContactDialogComponent, {
       data: this.note,
     });
     ref.afterClosed().subscribe({

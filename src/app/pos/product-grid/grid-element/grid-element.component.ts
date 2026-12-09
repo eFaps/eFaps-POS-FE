@@ -1,7 +1,6 @@
 import {
   Component,
   Input,
-  OnInit,
   inject,
   input,
   output,
@@ -44,7 +43,7 @@ const placeHolder: CategoryNode = {
     ProductsElementComponent,
   ],
 })
-export class GridElementComponent implements OnInit {
+export class GridElementComponent {
   private productService = inject(ProductService);
 
   _categories: CategoryNode[] = [];
@@ -60,8 +59,6 @@ export class GridElementComponent implements OnInit {
   selectedTabIndex = 0;
   currentCategory!: CategoryNode;
   products: Product[] = [];
-
-  ngOnInit(): void {}
 
   tabChanged(event: MatTabChangeEvent) {
     const category = this._categories[event.index];

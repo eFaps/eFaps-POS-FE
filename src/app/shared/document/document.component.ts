@@ -1,7 +1,6 @@
 import { DecimalPipe } from "@angular/common";
 import {
   Component,
-  Input,
   OnInit,
   ViewChild,
   effect,
@@ -100,8 +99,8 @@ export class DocumentComponent implements OnInit {
   readonly permitPrint = input(false);
   readonly showContact = input(false);
   readonly permitCreditNote = input(false);
-  readonly hideTitle = input<Boolean>();
-  readonly showCmd = input<Boolean>();
+  readonly hideTitle = input<boolean>();
+  readonly showCmd = input<boolean>();
   readonly document = model.required<Document>();
 
   constructor() {
@@ -144,7 +143,7 @@ export class DocumentComponent implements OnInit {
   dataSource = new MatTableDataSource<DocItem>();
 
   @ViewChild(MatSort, { static: true }) sort!: MatSort;
-  private workspaceOid: string = "";
+  private workspaceOid = "";
 
   hasCopyPrintCmd = false;
 
@@ -153,7 +152,7 @@ export class DocumentComponent implements OnInit {
 
   markInvalid = input<(item: DocItem) => boolean>();
   btnIcon = input<(item: DocItem) => string>();
-  onItemClick = output<DocItem>();
+  itemClick = output<DocItem>();
 
   ngOnInit() {
     if (this.matDialogRef && !this.document()) {
@@ -170,7 +169,7 @@ export class DocumentComponent implements OnInit {
       },
     });
     this.promotionService
-      .getPromotionInfoForDocument(this.document()?.id!!)
+      .getPromotionInfoForDocument(this.document()?.id!)
       .subscribe({
         next: (promoInfo) => (this.promoInfo = promoInfo),
       });
@@ -241,7 +240,7 @@ export class DocumentComponent implements OnInit {
 
   loadEmployeeRelations() {
     if (this.document().employeeRelations) {
-      this.document().employeeRelations!!.forEach((entry) => {
+      this.document().employeeRelations!.forEach((entry) => {
         const relation: EmployeeRelationDisplay = {
           type: entry.type,
         };
@@ -268,7 +267,7 @@ export class DocumentComponent implements OnInit {
   }
 
   btnClick(docItem: DocItem) {
-    this.onItemClick.emit(docItem);
+    this.itemClick.emit(docItem);
   }
 
   isInvalid(item: DocItem) {

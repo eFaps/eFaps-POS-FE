@@ -16,7 +16,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { TaxpayerResultComponent } from "./taxpayer-result.component";
 
 class EnquiryServiceStub {
-  public findRUCs(term: string, pageable?: PageRequest): Observable<Page<RUC>> {
+  public findRUCs(
+    _term: string,
+    _pageable?: PageRequest,
+  ): Observable<Page<RUC>> {
     return new Observable((observer) => {
       observer.next({
         content: [],

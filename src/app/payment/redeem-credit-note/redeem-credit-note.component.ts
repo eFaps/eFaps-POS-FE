@@ -1,9 +1,5 @@
 import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
-import {
-  ReactiveFormsModule,
-  UntypedFormBuilder,
-  Validators,
-} from "@angular/forms";
+import { ReactiveFormsModule, Validators } from "@angular/forms";
 import { MatButton } from "@angular/material/button";
 import { MatCardModule } from "@angular/material/card";
 import { MatFormField, MatInputModule } from "@angular/material/input";
@@ -14,10 +10,8 @@ import {
   Currency,
   DocumentService,
   Payment,
-  PaymentService,
   PaymentType,
   PosLibraryModule,
-  UtilsService,
 } from "@efaps/pos-library";
 import { TranslatePipe } from "@ngx-translate/core";
 
@@ -47,11 +41,7 @@ export class RedeemCreditNoteComponent extends PaymentForm {
   creditNotes: CreditNote[] = [];
 
   constructor() {
-    const paymentService = inject(PaymentService);
-    const utilsService = inject(UtilsService);
-    const fb = inject(UntypedFormBuilder);
-
-    super(paymentService, utilsService, fb);
+    super();
     this.documentForm = this.fb.group({
       number: [
         "",
@@ -100,9 +90,9 @@ export class RedeemCreditNoteComponent extends PaymentForm {
   addRedeemPayment(creditNote: CreditNote) {
     if (creditNote) {
       const amount = creditNote.crossTotal;
-      let payment = this.getPayment();
+      const payment = this.getPayment();
       payment.redeemDocOid =
-        creditNote.oid == null ? creditNote.id!! : creditNote.oid;
+        creditNote.oid == null ? creditNote.id! : creditNote.oid;
       payment.amount = amount;
       this.payments.push(payment);
       this.paymentService.updatePayments(this.payments);

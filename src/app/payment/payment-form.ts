@@ -1,4 +1,4 @@
-import { Directive, Input, OnDestroy, OnInit } from "@angular/core";
+import { Directive, inject, Input, OnDestroy, OnInit } from "@angular/core";
 import { FormGroup, UntypedFormBuilder, Validators } from "@angular/forms";
 import {
   Document,
@@ -10,19 +10,19 @@ import { Subscription } from "rxjs";
 
 @Directive()
 export abstract class PaymentForm implements OnInit, OnDestroy {
+  protected paymentService = inject(PaymentService);
+  protected utilsService = inject(UtilsService);
+  protected fb = inject(UntypedFormBuilder);
+
   public paymentForm: FormGroup;
   protected payments: Payment[] = [];
-  @Input() protected change: number = 0;
+  @Input() protected change = 0;
   public currency: string;
   protected subscription$ = new Subscription();
   protected document!: Document;
 
-  constructor(
-    protected paymentService: PaymentService,
-    protected utilsService: UtilsService,
-    protected fb: UntypedFormBuilder,
-  ) {
-    this.currency = utilsService.getCurrencySymbol("PEN");
+  constructor() {
+    this.currency = this.utilsService.getCurrencySymbol("PEN");
     this.paymentForm = this.fb.group({
       amount: ["0.00", Validators.min(0)],
     });
@@ -93,7 +93,7 @@ export abstract class PaymentForm implements OnInit, OnDestroy {
   addPayment() {
     const amount = this.utilsService.parse(this.paymentForm.value.amount);
     if (amount > 0) {
-      let payment = this.getPayment();
+      const payment = this.getPayment();
       payment.amount = amount;
       this.payments.push(payment);
       this.paymentService.updatePayments(this.payments);

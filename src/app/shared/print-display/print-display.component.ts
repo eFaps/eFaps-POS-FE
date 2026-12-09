@@ -31,7 +31,6 @@ export class PrintDisplayComponent {
 
   @Input()
   set printObservable(printObservable: Observable<any> | undefined) {
-    const t = this;
     if (printObservable) {
       printObservable.subscribe((printResponses) => {
         if (printResponses != null && printResponses.length > 0) {
@@ -45,16 +44,16 @@ export class PrintDisplayComponent {
                     reader.addEventListener(
                       "load",
                       () => {
-                        t.previewUrls.push(reader.result);
-                        t.loaded.set(true);
+                        this.previewUrls.push(reader.result);
+                        this.loaded.set(true);
                       },
                       false,
                     );
                     reader.readAsDataURL(preview);
                   });
               } else {
-                t.loaded.set(true);
-                t.success.set(true);
+                this.loaded.set(true);
+                this.success.set(true);
                 timer(5000).subscribe(() => {
                   this.dialogRef()?.close();
                 });
@@ -62,8 +61,8 @@ export class PrintDisplayComponent {
             },
           );
         } else {
-          t.loaded.set(true);
-          t.showEmptyMsg.set(true);
+          this.loaded.set(true);
+          this.showEmptyMsg.set(true);
         }
       });
     }

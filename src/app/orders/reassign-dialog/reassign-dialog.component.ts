@@ -177,9 +177,9 @@ export class ReassignDialogComponent implements OnInit, OnDestroy {
         });
       }
     }
-    var idx = 1;
+    let idx = 1;
     origin.items.forEach((item) => (item.index = idx++));
-    var idx = 1;
+    idx = 1;
     target.items.forEach((item) => (item.index = idx++));
 
     // reload in child

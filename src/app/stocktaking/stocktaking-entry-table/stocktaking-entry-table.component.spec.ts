@@ -22,7 +22,7 @@ class RouterStub {
 }
 
 class StocktakingServiceStub {
-  getEntries(id: string, pageable?: PageRequest) {
+  getEntries(_id: string, _pageable?: PageRequest) {
     return new Observable((observer) => {
       observer.next({
         content: [],

@@ -101,7 +101,7 @@ export class ProducttableComponent implements OnInit {
   }
 
   loadProducts() {
-    var pageRequest: PageRequest = {
+    const pageRequest: PageRequest = {
       size: this._paginator.pageSize,
       page: this._paginator.pageIndex,
     };

@@ -1,7 +1,6 @@
 import {
   Component,
   Input,
-  OnInit,
   output,
   ChangeDetectionStrategy,
 } from "@angular/core";
@@ -43,17 +42,13 @@ import { DocItem, Order, PosLibraryModule } from "@efaps/pos-library";
     PosLibraryModule,
   ],
 })
-export class ReassignItemComponent implements OnInit {
+export class ReassignItemComponent {
   private _position: "LEFT" | "RIGHT" = "LEFT";
   private _order!: Order;
 
   dataSource = new MatTableDataSource<DocItem>();
   displayedColumns: string[] = [];
   readonly moveItem = output<DocItem>();
-
-  constructor() {}
-
-  ngOnInit() {}
 
   @Input()
   set position(pos: "LEFT" | "RIGHT") {

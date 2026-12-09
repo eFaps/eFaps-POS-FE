@@ -11,28 +11,11 @@ import {
   PosConfigToken,
   WorkspaceService,
 } from "@efaps/pos-library";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import { MockPipe } from "ng-mocks";
-import { Observable } from "rxjs/internal/Observable";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { CreateContactComponent } from "./create-contact.component";
-
-class TranslateServiceStub {
-  get() {
-    return new Observable((observer) => {
-      observer.next("");
-    });
-  }
-}
-
-class ConfigServiceStub {
-  getSystemConfig() {
-    return new Observable((observer) => {
-      observer.next("");
-    });
-  }
-}
 
 describe("CreateContactComponent", () => {
   let component: CreateContactComponent;

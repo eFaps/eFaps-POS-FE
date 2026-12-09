@@ -22,13 +22,8 @@ import {
   PosConfigToken,
   WorkspaceService,
 } from "@efaps/pos-library";
-import {
-  provideTranslateService,
-  TranslatePipe,
-  TranslateService,
-} from "@ngx-translate/core";
-import { MockDirective, MockPipe } from "ng-mocks";
-import { Observable } from "rxjs";
+import { provideTranslateService, TranslatePipe } from "@ngx-translate/core";
+import { MockPipe } from "ng-mocks";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { CreateContactDialogComponent } from "./create-contact-dialog.component";

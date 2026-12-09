@@ -40,7 +40,7 @@ export class PromoDialogComponent {
       this.selectedDetail != null &&
       this.promoInfo.details.length > this.selectedDetail
     ) {
-      var promotionOid =
+      const promotionOid =
         this.promoInfo.details[this.selectedDetail].promotionOid;
       this.promotionService.getPromotion(promotionOid).subscribe({
         next: (promotion) => {
@@ -65,10 +65,6 @@ export class PromoDialogComponent {
     }
   }
   get title(): string {
-    return this.detailPromotions
-      .map((promo) => {
-        promo.name;
-      })
-      .join(",");
+    return this.detailPromotions.map((promo) => promo.name).join(",");
   }
 }

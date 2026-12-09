@@ -82,7 +82,7 @@ export class ProductComponent implements OnInit {
   currentCurrency: Currency = Currency.PEN;
   categories = signal<string[]>([]);
   loading = signal<boolean>(true);
-  showInventory: boolean = false;
+  showInventory = false;
   isStockable = signal<boolean>(false);
   inventory = signal<InventoryEntry[]>([]);
   relations = signal<RelationEntry[]>([]);

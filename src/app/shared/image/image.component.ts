@@ -13,13 +13,12 @@ export class ImageComponent implements OnInit {
   loaded = false;
 
   ngOnInit() {
-    const t = this;
     this.data.subscribe((image: Blob) => {
       const reader = new FileReader();
       reader.addEventListener(
         "load",
         () => {
-          t.imageUrl = reader.result;
+          this.imageUrl = reader.result;
           this.loaded = true;
         },
         false,

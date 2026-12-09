@@ -1,7 +1,6 @@
 import {
   Component,
   OnDestroy,
-  OnInit,
   inject,
   ChangeDetectionStrategy,
 } from "@angular/core";
@@ -31,7 +30,7 @@ import { RedeemCreditNoteComponent } from "../redeem-credit-note/redeem-credit-n
     RedeemCreditNoteComponent,
   ],
 })
-export class PaymentTypeComponent implements OnInit, OnDestroy {
+export class PaymentTypeComponent implements OnDestroy {
   private authService = inject(AuthService);
   private workspaceService = inject(WorkspaceService);
   private readonly storageService = inject(LocalStorageService);
@@ -42,8 +41,6 @@ export class PaymentTypeComponent implements OnInit, OnDestroy {
     this.storageService.get<any>("selectedPayment");
 
   Permission = Permission;
-
-  ngOnInit() {}
 
   ngOnDestroy() {
     this.subscription$.unsubscribe();
@@ -63,7 +60,9 @@ export class PaymentTypeComponent implements OnInit, OnDestroy {
 
   setIndex(data: any) {
     this.selectedPayment[this.authService.getCurrentUsername()!] = data;
-    this.selectedPayment = this.selectedPayment;
+    // re-assign to persist the change via the setter
+    const current = this.selectedPayment;
+    this.selectedPayment = current;
   }
 
   hasPermission(...permission: Permission[]): boolean {

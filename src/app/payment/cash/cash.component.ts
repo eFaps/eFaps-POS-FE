@@ -1,16 +1,10 @@
-import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
-import { ReactiveFormsModule, UntypedFormBuilder } from "@angular/forms";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
+import { ReactiveFormsModule } from "@angular/forms";
 import { MatButton } from "@angular/material/button";
 import { MatFormField, MatPrefix } from "@angular/material/form-field";
 import { MatGridList, MatGridTile } from "@angular/material/grid-list";
 import { MatInput } from "@angular/material/input";
-import {
-  Currency,
-  Payment,
-  PaymentService,
-  PaymentType,
-  UtilsService,
-} from "@efaps/pos-library";
+import { Currency, Payment, PaymentType } from "@efaps/pos-library";
 
 import { KeypadComponent } from "../../shared/keypad/keypad.component";
 import { PaymentForm } from "../payment-form";
@@ -32,14 +26,6 @@ import { PaymentForm } from "../payment-form";
   ],
 })
 export class CashComponent extends PaymentForm {
-  constructor() {
-    const paymentService = inject(PaymentService);
-    const utilsService = inject(UtilsService);
-    const fb = inject(UntypedFormBuilder);
-
-    super(paymentService, utilsService, fb);
-  }
-
   getPayment(): Payment {
     return {
       type: PaymentType.CASH,

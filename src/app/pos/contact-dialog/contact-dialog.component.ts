@@ -1,10 +1,5 @@
 import { CdkScrollable } from "@angular/cdk/scrolling";
-import {
-  Component,
-  OnInit,
-  inject,
-  ChangeDetectionStrategy,
-} from "@angular/core";
+import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { MatButton } from "@angular/material/button";
 import {
@@ -47,7 +42,7 @@ import { CreateContactDialogComponent } from "@app/contacts/create-contact-dialo
     MatDialogClose,
   ],
 })
-export class ContactDialogComponent implements OnInit {
+export class ContactDialogComponent {
   private dialogRef =
     inject<MatDialogRef<ContactDialogComponent>>(MatDialogRef);
   private dialog = inject(MatDialog);
@@ -60,9 +55,7 @@ export class ContactDialogComponent implements OnInit {
   );
 
   contact: Contact | null = null;
-  shoutOut: String | undefined = undefined;
-
-  ngOnInit(): void {}
+  shoutOut: string | undefined = undefined;
 
   selectContact(contact: Contact) {
     if (contact) {

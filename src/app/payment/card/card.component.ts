@@ -1,9 +1,5 @@
 import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
-import {
-  ReactiveFormsModule,
-  UntypedFormBuilder,
-  Validators,
-} from "@angular/forms";
+import { ReactiveFormsModule, Validators } from "@angular/forms";
 import { MatButton } from "@angular/material/button";
 import { MatFormField, MatPrefix } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
@@ -12,9 +8,7 @@ import {
   Card,
   Currency,
   Payment,
-  PaymentService,
   PaymentType,
-  UtilsService,
   WorkspaceService,
 } from "@efaps/pos-library";
 
@@ -41,14 +35,6 @@ export class CardComponent extends PaymentForm {
   private workspaceService = inject(WorkspaceService);
 
   cards: Card[] = [];
-
-  constructor() {
-    const paymentService = inject(PaymentService);
-    const utilsService = inject(UtilsService);
-    const fb = inject(UntypedFormBuilder);
-
-    super(paymentService, utilsService, fb);
-  }
 
   override ngOnInit() {
     super.ngOnInit();

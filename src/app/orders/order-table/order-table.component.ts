@@ -281,7 +281,7 @@ export class OrderTableComponent implements OnInit, OnDestroy {
             switch (sortHeaderId) {
               case "spot":
                 return data.spotLabel;
-              default:
+              default: {
                 const crit = data[sortHeaderId as keyof OrderTableRow];
                 if (typeof crit === "string") {
                   return crit;
@@ -289,6 +289,7 @@ export class OrderTableComponent implements OnInit, OnDestroy {
                   return crit;
                 }
                 return 0;
+              }
             }
           };
           this.dataSource.sort = this.sort;
@@ -317,7 +318,7 @@ export class OrderTableComponent implements OnInit, OnDestroy {
     if (relatedOrders.length < 2) {
       return order.spot.label;
     }
-    var index = relatedOrders.indexOf(order);
+    const index = relatedOrders.indexOf(order);
     return `${order.spot.label} - ${index + 1}`;
   }
 

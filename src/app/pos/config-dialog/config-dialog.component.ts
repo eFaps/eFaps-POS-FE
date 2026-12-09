@@ -3,7 +3,6 @@ import { CdkScrollable } from "@angular/cdk/scrolling";
 import {
   Component,
   OnInit,
-  effect,
   inject,
   signal,
   ChangeDetectionStrategy,
@@ -95,7 +94,7 @@ export class ConfigDialogComponent implements OnInit {
   private productService = inject(ProductService);
 
   readonly separatorKeysCodes: number[] = [ENTER, COMMA];
-  private bomEntries: Map<String, BOMEntry[]> = new Map();
+  private bomEntries = new Map<string, BOMEntry[]>();
 
   product: Product;
   individualProducts = signal<Product[]>([]);
@@ -107,7 +106,7 @@ export class ConfigDialogComponent implements OnInit {
   selectable = true;
 
   steps = signal<ConfigStep[]>([]);
-  loaded = signal<Boolean>(false);
+  loaded = signal<boolean>(false);
 
   constructor() {
     const fb = inject(FormBuilder);
@@ -158,7 +157,7 @@ export class ConfigDialogComponent implements OnInit {
 
     if (
       this.remarkMode ||
-      (this.product.indicationSets && this.product.indicationSets!!.length > 0)
+      (this.product.indicationSets && this.product.indicationSets!.length > 0)
     ) {
       const formName = "RemarkCtrl";
       const formGrp = fb.group({});
@@ -251,7 +250,7 @@ export class ConfigDialogComponent implements OnInit {
     );
   }
 
-  getBOMEntries4BOMGroup(oid: String): BOMEntry[] {
+  getBOMEntries4BOMGroup(oid: string): BOMEntry[] {
     return this.bomEntries.has(oid) ? <BOMEntry[]>this.bomEntries.get(oid) : [];
   }
 
@@ -302,7 +301,7 @@ export class ConfigDialogComponent implements OnInit {
 
     this.steps().forEach((step) => {
       if (step.type == "BOMGRP") {
-        var value = step.formGroup.value[step.bomGroup!.oid];
+        const value = step.formGroup.value[step.bomGroup!.oid];
         if (Array.isArray(value)) {
           value.forEach((val) => {
             childProducts.push(val);

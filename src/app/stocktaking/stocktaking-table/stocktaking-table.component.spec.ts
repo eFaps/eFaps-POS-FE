@@ -17,7 +17,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { StocktakingTableComponent } from "./stocktaking-table.component";
 
 class StocktakingServiceStub {
-  getStocktakings(expand?: boolean, pageable?: PageRequest) {
+  getStocktakings(_expand?: boolean, _pageable?: PageRequest) {
     return new Observable((observer) => {
       observer.next({
         content: [],

@@ -57,11 +57,11 @@ export class AddPaymentDialogComponent {
         this.data,
         [
           Validators.min(0.01),
-          Validators.pattern(/^[\.\d]+$/),
+          Validators.pattern(/^[.\d]+$/),
           Validators.required,
         ],
       ],
-      paymentType: [, Validators.required],
+      paymentType: [undefined, Validators.required],
     });
   }
 

@@ -30,7 +30,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { CreateCreditNoteComponent } from "./create-credit-note.component";
 
 class DocumentServiceStub {
-  getReceipt(id: string): Observable<Receipt> {
+  getReceipt(_id: string): Observable<Receipt> {
     return new Observable((observer) => {
       observer.next({
         id: "6546816",
@@ -50,7 +50,7 @@ class DocumentServiceStub {
       });
     });
   }
-  getCreditNotes4SourceDocument(id: string): Observable<CreditNote[]> {
+  getCreditNotes4SourceDocument(_id: string): Observable<CreditNote[]> {
     return new Observable();
   }
 
@@ -82,7 +82,7 @@ class ActivatedRouteStub {
   });
 }
 class ConfigServiceStub {
-  getSystemConfig(key: string) {
+  getSystemConfig(_key: string) {
     return new Observable((observer) => {
       observer.next([]);
     });

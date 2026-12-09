@@ -14,7 +14,6 @@ import {
   UntypedFormBuilder,
 } from "@angular/forms";
 import { MatIconButton } from "@angular/material/button";
-import { MatDialog } from "@angular/material/dialog";
 import { MatFormField } from "@angular/material/form-field";
 import { MatIcon } from "@angular/material/icon";
 import { MatInput } from "@angular/material/input";
@@ -33,23 +32,12 @@ import {
   MatTableDataSource,
   MatTableModule,
 } from "@angular/material/table";
-import {
-  InventoryService,
-  Permission,
-  PosService,
-  Product,
-  ProductService,
-  ProductStatus,
-  WorkspaceService,
-} from "@efaps/pos-library";
-import { TranslatePipe } from "@ngx-translate/core";
+import { Permission, Product, ProductStatus } from "@efaps/pos-library";
 import { Subscription } from "rxjs";
 import { debounceTime } from "rxjs/operators";
 
-import { KeypadService } from "../../services";
 import { ProductComponent } from "../../shared/product/product.component";
 import { AbstractProductSelector } from "../abstract-product-selector";
-import { PosSyncService } from "@app/services/pos-sync.service";
 
 @Component({
   selector: "app-product-list",
@@ -89,27 +77,11 @@ export class ProductListComponent
   dataSource = new MatTableDataSource();
   textSearch = false;
 
-  @Input() isBarcode: boolean = false;
+  @Input() isBarcode = false;
   @ViewChild(MatSort, { static: true }) sort!: MatSort;
 
   constructor() {
-    const workspaceService = inject(WorkspaceService);
-    const productService = inject(ProductService);
-    const posService = inject(PosService);
-    const inventoryService = inject(InventoryService);
-    const posSyncService = inject(PosSyncService);
-    const keypadService = inject(KeypadService);
-    const dialog = inject(MatDialog);
-
-    super(
-      workspaceService,
-      productService,
-      posService,
-      inventoryService,
-      posSyncService,
-      keypadService,
-      dialog,
-    );
+    super();
     this.filterForm = this.fb.group({
       filter: [],
     });
