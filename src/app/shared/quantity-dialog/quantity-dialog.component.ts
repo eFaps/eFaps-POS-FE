@@ -1,5 +1,11 @@
 import { CdkScrollable } from "@angular/cdk/scrolling";
-import { Component, computed, inject, signal } from "@angular/core";
+import {
+  Component,
+  computed,
+  inject,
+  KeyValueDiffers,
+  signal,
+} from "@angular/core";
 import {
   FormBuilder,
   FormGroup,
@@ -46,14 +52,12 @@ export class QuantityDialogComponent {
     this.data().label ? this.data().label : "Actualizar",
   );
 
-  quantityForm: FormGroup;
+  quantityDisplay = signal<string>("");
   quantity = 0;
 
   constructor() {
     const initialValue = this.data().quantity ? "" + this.data().quantity : "";
-    this.quantityForm = this.fb.group({
-      quantity: [initialValue, Validators.required],
-    });
+    this.quantityDisplay.set(initialValue);
   }
 
   setQuantity(number: string) {
@@ -62,16 +66,26 @@ export class QuantityDialogComponent {
       case "clear":
         multi = "";
         break;
+      case "Backspace":
+        multi = this.quantityDisplay();
+        if (multi.length > 0) {
+          multi = multi.slice(0, -1);
+        }
+        break;
       default:
-        multi = "" + this.quantityForm.value.quantity + number;
+        multi = this.quantityDisplay() + number;
         break;
     }
-    this.quantityForm.patchValue({ quantity: multi });
     this.quantity = Number(multi);
+    this.quantityDisplay.set(multi);
   }
 
   register() {
     this.dialogRef.close(this.quantity);
+  }
+
+  valid(): boolean {
+    return this.quantity > 0;
   }
 }
 

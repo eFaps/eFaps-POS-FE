@@ -22,11 +22,14 @@ export class KeypadService {
       this.block = true;
       this.keyboardEvent = event;
       setTimeout(() => {
-        if (this.keyboardEvent && this.regex.test(event.key)) {
+        if (
+          this.keyboardEvent &&
+          (event.key == "Backspace" || this.regex.test(event.key))
+        ) {
           this.currentSource.next(this.keyboardEvent.key);
         }
         this.block = false;
-      }, 200);
+      }, 100);
     }
   }
 

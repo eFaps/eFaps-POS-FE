@@ -19,7 +19,10 @@
       @if (registerGuests()) {
         <div class="guests">
           <span>Comensales: {{ orderLeft().guests }}</span>
-          <button (click)="moveGuestRight()" matIconButton [disabled]="orderLeft().guests ? orderLeft().guests! < 1 : true">
+          <button
+            (click)="moveGuestRight()"
+            matIconButton
+            [disabled]="orderLeft().guests ? orderLeft().guests! < 1 : true">
             <mat-icon>fast_forward</mat-icon>
           </button>
         </div>
@@ -51,7 +54,10 @@
       </div>
       @if (registerGuests()) {
         <div class="guests">
-          <button (click)="moveGuestLeft()" matIconButton [disabled]="orderRight().guests ? orderRight().guests! < 1 : true">
+          <button
+            (click)="moveGuestLeft()"
+            matIconButton
+            [disabled]="orderRight().guests ? orderRight().guests! < 1 : true">
             <mat-icon>fast_rewind</mat-icon>
           </button>
           <span>Comensales: {{ orderRight().guests }}</span>

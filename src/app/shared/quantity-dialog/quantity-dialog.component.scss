@@ -1,0 +1,17 @@
+.quantity {
+  border: solid 1px black;
+  border-color: var(--mat-sys-outline);
+  padding-top: 16px;
+  padding-bottom: 16px;
+  line-height: var(--mat-sys-body-large-line-height);
+  font-size: var(
+    --mat-form-field-container-text-size,
+    var(--mat-sys-body-large-size)
+  );
+  padding-left: 16px;
+  border-radius: 5px;
+
+  &::before {
+    content: "\200B";
+  }
+}

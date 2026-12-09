@@ -18,6 +18,7 @@ import {
   SpotsLayout,
 } from "@efaps/pos-library";
 import { forkJoin } from "rxjs";
+
 import { AbstractSpotPicker } from "../abstract-spot-picker";
 import { SplitDialogComponent } from "../split-dialog/split-dialog.component";
 import { ReassignDialogComponent } from "@app/orders/reassign-dialog/reassign-dialog.component";
