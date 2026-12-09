@@ -1,5 +1,5 @@
 import { CdkScrollable } from "@angular/cdk/scrolling";
-import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import {
   FormControl,
   FormGroup,
@@ -33,16 +33,15 @@ import { EnumValues } from "enum-values";
     MatDialogClose,
   ],
 })
-export class OpeningBalanceDialogComponent implements OnInit {
+export class OpeningBalanceDialogComponent {
   openingForm: FormGroup;
   currencies: string[];
 
   constructor() {
     this.openingForm = new FormRecord<FormControl<number>>({});
     this.currencies = EnumValues.getNames(Currency);
-    for (let cur of this.currencies) {
+    for (const cur of this.currencies) {
       this.openingForm.addControl(cur, new FormControl());
     }
   }
-  ngOnInit(): void {}
 }

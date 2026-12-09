@@ -23,8 +23,6 @@ export class BalancePaymentListComponent {
   crossTotals: MoneyAmount[] = [];
   cashEntries: CashEntry[] = [];
 
-  constructor() {}
-
   @Input()
   set summary(summary: BalanceSummary) {
     this.payments = [];

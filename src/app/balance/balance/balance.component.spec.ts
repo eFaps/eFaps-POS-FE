@@ -33,7 +33,7 @@ class BalanceServiceStub {
   currentBalance = new Observable((observer) => {
     observer.next([]);
   });
-  getSummary(balance: Balance): Observable<BalanceSummary> {
+  getSummary(_balance: Balance): Observable<BalanceSummary> {
     return new Observable();
   }
 }
@@ -57,7 +57,7 @@ class WorkspaceServiceStub {
 class TranslateServiceStub {}
 
 class ConfigServiceStub {
-  getSystemConfig(key: string) {
+  getSystemConfig(_key: string) {
     return new Observable((observer) => {
       observer.next([]);
     });

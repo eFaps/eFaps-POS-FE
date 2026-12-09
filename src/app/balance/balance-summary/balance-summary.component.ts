@@ -41,7 +41,6 @@ export class BalanceSummaryComponent implements OnInit {
   private printService = inject(PrintService);
   private dialog = inject(MatDialog);
 
-  [x: string]: {};
   subscription$ = new Subscription();
 
   summary = input.required<BalanceSummary>();
