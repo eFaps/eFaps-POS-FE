@@ -38,7 +38,7 @@ export class SameHeightDirective implements AfterViewChecked {
 
     // reset all children height
     Array.from(children).forEach((x: Element) => {
-      (<HTMLElement>x).style.height = "initial";
+      (x as HTMLElement).style.height = "initial";
     });
 
     // gather all height
@@ -53,7 +53,7 @@ export class SameHeightDirective implements AfterViewChecked {
 
     // apply max height
     Array.from(children).forEach(
-      (x: Element) => ((<HTMLElement>x).style.height = `${maxHeight}px`),
+      (x: Element) => ((x as HTMLElement).style.height = `${maxHeight}px`),
     );
   }
 }

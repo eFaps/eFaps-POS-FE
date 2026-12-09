@@ -155,9 +155,7 @@ export class CreateContactComponent implements OnInit {
         this.snackBar.open(msg, undefined, { duration: 3000 });
       }
     } else {
-      const msg = (<any>(
-        $localize
-      ))`:@@taxpayerQuery-empty:No results for the given ID`;
+      const msg = ($localize as any)`:@@taxpayerQuery-empty:No results for the given ID`;
       this.snackBar.open(msg, undefined, { duration: 3000 });
     }
   }

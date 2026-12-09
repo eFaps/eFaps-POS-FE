@@ -100,7 +100,7 @@ export class TaxpayerResultComponent implements OnInit, AfterViewInit {
 
   getTerm(): string {
     if (this.data && this.data.split) {
-      const term = (<string>this.data).split(" ").join('" "');
+      const term = (this.data as string).split(" ").join('" "');
       return `"${term}""`;
     }
     return "";

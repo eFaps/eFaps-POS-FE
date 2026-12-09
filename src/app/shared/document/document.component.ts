@@ -180,7 +180,7 @@ export class DocumentComponent implements OnInit {
   }
 
   get payments(): Payment[] {
-    return this.isPayable() ? (<Payable>this.document()).payments : [];
+    return this.isPayable() ? (this.document() as Payable).payments : [];
   }
 
   loadCreditNote() {
@@ -195,9 +195,9 @@ export class DocumentComponent implements OnInit {
         });
     } else {
       this.creditNotes.set([]);
-      if ((<CreditNote>doc).sourceDocOid) {
+      if ((doc as CreditNote).sourceDocOid) {
         this.documentService
-          .getPayableByIdent((<CreditNote>doc).sourceDocOid)
+          .getPayableByIdent((doc as CreditNote).sourceDocOid)
           .subscribe({
             next: (doc) => {
               if (doc) {
