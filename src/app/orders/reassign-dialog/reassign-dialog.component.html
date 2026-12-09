@@ -10,12 +10,21 @@
               mat-fab
               extended
               (click)="selectOrderLeft(order)"
-              class="{{ order.id == orderLeft().id ? 'active' : '' }}">
+              class="{{ order.id === orderLeft().id ? 'active' : '' }}">
               {{ order.number }}
             </button>
           </div>
         }
       </div>
+      @if (registerGuests()) {
+        <div class="guests">
+          <span>Comensales: {{ orderLeft().guests }}</span>
+          <button (click)="moveGuestRight()" matIconButton [disabled]="orderLeft().guests ? orderLeft().guests! < 1 : true">
+            <mat-icon>fast_forward</mat-icon>
+          </button>
+        </div>
+        <mat-divider></mat-divider>
+      }
       <div class="orderTable mat-elevation-z8">
         <app-reassign-item
           #left
@@ -33,13 +42,22 @@
               mat-fab
               extended
               (click)="selectOrderRight(order)"
-              class="{{ order.id == orderRight().id ? 'active' : '' }}"
-              [disabled]="order.id == orderLeft().id">
+              class="{{ order.id === orderRight().id ? 'active' : '' }}"
+              [disabled]="order.id === orderLeft().id">
               {{ order.number }}
             </button>
           </div>
         }
       </div>
+      @if (registerGuests()) {
+        <div class="guests">
+          <button (click)="moveGuestLeft()" matIconButton [disabled]="orderRight().guests ? orderRight().guests! < 1 : true">
+            <mat-icon>fast_rewind</mat-icon>
+          </button>
+          <span>Comensales: {{ orderRight().guests }}</span>
+        </div>
+        <mat-divider></mat-divider>
+      }
       <div class="orderTable mat-elevation-z8">
         <app-reassign-item
           #right

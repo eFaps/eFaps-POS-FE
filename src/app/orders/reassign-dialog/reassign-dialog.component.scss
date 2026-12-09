@@ -13,6 +13,17 @@
     }
   }
 
+  .guests {
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    span {
+      font-weight: bold;
+    }
+  }
+
   .selection {
     display: flex;
     justify-content: center;

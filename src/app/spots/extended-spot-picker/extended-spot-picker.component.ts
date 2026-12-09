@@ -35,7 +35,6 @@ import { ReassignDialogComponent } from "@app/orders/reassign-dialog/reassign-di
     CdkDrag,
     MatTooltip,
     MatIcon,
-    TranslatePipe,
     MatIcon,
     MatBadge,
   ],

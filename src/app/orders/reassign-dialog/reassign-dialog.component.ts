@@ -7,6 +7,7 @@ import {
   inject,
   signal,
   ChangeDetectionStrategy,
+  effect,
 } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
 import {
@@ -16,6 +17,7 @@ import {
   MatDialogRef,
   MatDialogTitle,
 } from "@angular/material/dialog";
+import { MatDivider } from "@angular/material/divider";
 import { MatIconModule } from "@angular/material/icon";
 import {
   CalculatorService,
@@ -24,8 +26,11 @@ import {
   DocStatus,
   Document,
   DocumentService,
+  hasFlag,
   Order,
   Spot,
+  WorkspaceFlag,
+  WorkspaceService,
 } from "@efaps/pos-library";
 import { Observable, Subscription, zip } from "rxjs";
 
@@ -35,7 +40,6 @@ import { ReassignItemComponent } from "../reassign-item/reassign-item.component"
   selector: "app-reassign-dialog",
   templateUrl: "./reassign-dialog.component.html",
   styleUrls: ["./reassign-dialog.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     CdkScrollable,
     MatDialogContent,
@@ -44,9 +48,11 @@ import { ReassignItemComponent } from "../reassign-item/reassign-item.component"
     MatDialogActions,
     MatButtonModule,
     MatIconModule,
+    MatDivider,
   ],
 })
 export class ReassignDialogComponent implements OnInit, OnDestroy {
+  private workspaceService = inject(WorkspaceService);
   private documentService = inject(DocumentService);
   private calculatorService = inject(CalculatorService);
   private dialogRef =
@@ -89,6 +95,17 @@ export class ReassignDialogComponent implements OnInit, OnDestroy {
   private right!: ReassignItemComponent;
 
   private subscription = new Subscription();
+
+  registerGuests = signal<boolean>(false);
+
+  constructor() {
+    effect(() => {
+      const ws = this.workspaceService.current();
+      if (ws) {
+        this.registerGuests.set(hasFlag(ws, WorkspaceFlag.registerGuests));
+      }
+    });
+  }
 
   ngOnInit() {
     this.subscription.add(
@@ -207,5 +224,18 @@ export class ReassignDialogComponent implements OnInit, OnDestroy {
         });
       },
     });
+  }
+
+  moveGuestRight() {
+    this.moveGuest(this.orderLeft()!, this.orderRight()!);
+  }
+
+  moveGuestLeft() {
+    this.moveGuest(this.orderRight()!, this.orderLeft()!);
+  }
+
+  private moveGuest(fromOrder: Order, toOrder: Order) {
+    fromOrder.guests = fromOrder.guests! - 1;
+    toOrder.guests = toOrder.guests! + 1;
   }
 }
