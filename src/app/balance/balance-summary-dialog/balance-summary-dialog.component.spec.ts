@@ -10,7 +10,7 @@ import { BalanceSummaryComponent } from "../balance-summary/balance-summary.comp
 import { BalanceSummaryDialogComponent } from "./balance-summary-dialog.component";
 
 class BalanceServiceStub {
-  getSummary(balance: Balance): Observable<BalanceSummary> {
+  getSummary(_balance: Balance): Observable<BalanceSummary> {
     return new Observable();
   }
 }

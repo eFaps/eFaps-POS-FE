@@ -125,7 +125,7 @@ export class BalanceComponent implements OnInit, OnDestroy {
   }
 
   init() {
-    let dialogRef: MatDialogRef<any, any>;
+    let dialogRef: MatDialogRef<unknown, boolean | Record<string, unknown>>;
     if (this.useCashEntry()) {
       dialogRef = this.dialog.open(OpeningBalanceDialogComponent, {
         width: "500px",
@@ -137,9 +137,10 @@ export class BalanceComponent implements OnInit, OnDestroy {
         data: { title: this.translateService.instant("BALANCE.CONFIRM-OPEN") },
       });
     }
-    dialogRef.afterClosed().subscribe((_result: any) => {
-      if (_result) {
-        const propertyNames = Object.getOwnPropertyNames(_result);
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result) {
+        const amounts = typeof result === "object" ? result : {};
+        const propertyNames = Object.getOwnPropertyNames(amounts);
         this.balanceService.init();
         if (propertyNames.length > 0) {
           const sub = this.balanceService.currentBalance.subscribe(
@@ -150,7 +151,7 @@ export class BalanceComponent implements OnInit, OnDestroy {
                   cashEntries.push({
                     balanceOid: balance.id,
                     entryType: CashEntryType.OPENING,
-                    amount: Number.parseFloat(_result[property]),
+                    amount: Number.parseFloat(String(amounts[property])),
                     currency: Currency[property as keyof typeof Currency],
                     description: "",
                   });
@@ -196,7 +197,7 @@ export class BalanceComponent implements OnInit, OnDestroy {
     });
   }
 
-  hasBalance(): Boolean {
+  hasBalance(): boolean {
     return !!this.currentBalance();
   }
 

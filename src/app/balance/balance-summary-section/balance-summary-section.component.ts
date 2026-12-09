@@ -1,9 +1,4 @@
-import {
-  Component,
-  Input,
-  OnInit,
-  ChangeDetectionStrategy,
-} from "@angular/core";
+import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
 import {
   PaymentInfo,
   PosLibraryModule,
@@ -17,7 +12,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PosLibraryModule],
 })
-export class BalanceSummarySectionComponent implements OnInit {
+export class BalanceSummarySectionComponent {
   _detail: SummaryDetail = {
     documentCount: 0,
     paymentCount: 0,
@@ -27,9 +22,6 @@ export class BalanceSummarySectionComponent implements OnInit {
     taxEntries: [],
   };
   infos: PaymentInfo[] = [];
-  constructor() {}
-
-  ngOnInit() {}
 
   @Input()
   set detail(detail: SummaryDetail) {
