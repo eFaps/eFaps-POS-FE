@@ -42,7 +42,8 @@ import { ReassignDialogComponent } from "@app/orders/reassign-dialog/reassign-di
 })
 export class ExtendedSpotPickerComponent
   extends AbstractSpotPicker
-  implements OnInit {
+  implements OnInit
+{
   private spotService = inject(SpotService);
   private imageService = inject(ImageService);
   private sanitizer = inject(DomSanitizer);
@@ -103,7 +104,7 @@ export class ExtendedSpotPickerComponent
 
   override selectSpot(spot: Spot) {
     if (this.guestsMode()) {
-      this.editGuests(spot)
+      this.editGuests(spot);
     } else if (this.splitMode()) {
       this.split(spot);
     } else if (this.reassignMode()) {
@@ -197,18 +198,18 @@ export class ExtendedSpotPickerComponent
 
   private reassign(spot: Spot) {
     if (spot.orders && spot.orders.length > 1) {
-       const dialogRef = this.dialog.open(ReassignDialogComponent, {
+      const dialogRef = this.dialog.open(ReassignDialogComponent, {
         minWidth: "80vw",
         minHeight: "200",
         maxHeight: "90vh",
         data: spot,
       });
-       dialogRef.afterClosed().subscribe({
-        next: _ => {
+      dialogRef.afterClosed().subscribe({
+        next: (_) => {
           this.reassignMode.set(false);
-          this.load()
-        }
-       })
+          this.load();
+        },
+      });
     } else {
       this.snackBar.open("No selecionable", "", {
         duration: 3000,
