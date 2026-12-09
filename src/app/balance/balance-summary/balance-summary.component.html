@@ -23,12 +23,12 @@
         </div>
       }
       <div class="print">
-        @if (printer) {
+        @if (printer()) {
           <button mat-button (click)="print(false)">
             <mat-icon class="posIcon-36">print</mat-icon>
           </button>
         }
-        @if (printerDetailed) {
+        @if (printerDetailed()) {
           <button mat-button (click)="print(true)">
             <mat-icon class="posIcon-36">print_add</mat-icon>
           </button>

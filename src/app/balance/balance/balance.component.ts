@@ -40,7 +40,7 @@ import { BALANCE_ACTIVATE_CASHENTRY } from "@app/util/keys";
   selector: "app-balance",
   templateUrl: "./balance.component.html",
   styleUrls: ["./balance.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatTabGroup,
     MatTab,
@@ -62,23 +62,23 @@ export class BalanceComponent implements OnInit, OnDestroy {
   private configService = inject(ConfigService);
   private dialog = inject(MatDialog);
 
-  currentBalance: Balance | undefined;
-  payables: PayableHead[] = [];
+  currentBalance = signal<Balance | undefined>(undefined);
+  payables = signal<PayableHead[]>([]);
   summary = signal<BalanceSummary | undefined>(undefined);
   subscription$ = new Subscription();
   private print = false;
   private workspaceOid!: string;
-  useCashEntry: boolean = false;
+  useCashEntry = signal(false);
 
   ngOnInit() {
     this.subscription$.add(
       this.balanceService.currentBalance.subscribe((balance) => {
         if (
           balance != null &&
-          (this.currentBalance == undefined ||
-            this.currentBalance.id != balance.id)
+          (this.currentBalance() == undefined ||
+            this.currentBalance()!.id != balance.id)
         ) {
-          this.currentBalance = balance;
+          this.currentBalance.set(balance);
           this.loadData();
         }
       }),
@@ -100,7 +100,7 @@ export class BalanceComponent implements OnInit, OnDestroy {
         .getSystemConfig<boolean>(BALANCE_ACTIVATE_CASHENTRY)
         .subscribe({
           next: (value) => {
-            this.useCashEntry = value;
+            this.useCashEntry.set(value);
           },
         }),
     );
@@ -111,22 +111,22 @@ export class BalanceComponent implements OnInit, OnDestroy {
   }
 
   loadData() {
-    if (this.currentBalance) {
-      this.payables = [];
-      (this.documentService
-        .getDocuments4Balance(this.currentBalance)
-        .subscribe({
-          next: (payables) => (this.payables = this.payables.concat(payables)),
-        }),
-        this.balanceService.getSummary(this.currentBalance).subscribe({
-          next: (summary) => this.summary.set(summary),
-        }));
+    const currentBalance = this.currentBalance();
+    if (currentBalance) {
+      this.payables.set([]);
+      this.documentService.getDocuments4Balance(currentBalance).subscribe({
+        next: (payables) =>
+          this.payables.update((current) => current.concat(payables)),
+      });
+      this.balanceService.getSummary(currentBalance).subscribe({
+        next: (summary) => this.summary.set(summary),
+      });
     }
   }
 
   init() {
     let dialogRef: MatDialogRef<any, any>;
-    if (this.useCashEntry) {
+    if (this.useCashEntry()) {
       dialogRef = this.dialog.open(OpeningBalanceDialogComponent, {
         width: "500px",
         data: { title: this.translateService.instant("BALANCE.CONFIRM-OPEN") },
@@ -175,7 +175,7 @@ export class BalanceComponent implements OnInit, OnDestroy {
     dialogRef.afterClosed().subscribe({
       next: (result) => {
         if (result) {
-          this.balanceService.close(this.currentBalance!).subscribe({
+          this.balanceService.close(this.currentBalance()!).subscribe({
             next: (balance) => {
               if (this.print) {
                 this.dialog.open(PrintDialogComponent, {
@@ -186,8 +186,8 @@ export class BalanceComponent implements OnInit, OnDestroy {
                   ),
                 });
               }
-              this.currentBalance = undefined;
-              this.payables = [];
+              this.currentBalance.set(undefined);
+              this.payables.set([]);
               this.summary.set(undefined);
             },
           });
@@ -197,7 +197,7 @@ export class BalanceComponent implements OnInit, OnDestroy {
   }
 
   hasBalance(): Boolean {
-    return !!this.currentBalance;
+    return !!this.currentBalance();
   }
 
   register() {
@@ -207,10 +207,11 @@ export class BalanceComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (cashEntryData) => {
           if (cashEntryData) {
+            const currentBalance = this.currentBalance()!;
             this.dialog.open(PrintDialogComponent, {
-              data: this.balanceService.addCashEntries(this.currentBalance!, [
+              data: this.balanceService.addCashEntries(currentBalance, [
                 {
-                  balanceOid: this.currentBalance!.id,
+                  balanceOid: currentBalance.id,
                   entryType: cashEntryData.type,
                   amount: cashEntryData.amount,
                   currency: cashEntryData.currency,

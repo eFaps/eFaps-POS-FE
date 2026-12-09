@@ -3,17 +3,17 @@
     <div class="currentBalance">
       @if (hasBalance()) {
         <span class="balanceNumber" i18n="@@balanceWithNumber"
-          >Balance - {{ currentBalance?.number }}</span
+          >Balance - {{ currentBalance()?.number }}</span
         >
         <button mat-flat-button (click)="close()" i18n="@@closeBalance">Cerrar</button>
-        @if (useCashEntry) {
+        @if (useCashEntry()) {
           <button mat-flat-button (click)="register()">Registrar S/I</button>
         }
       } @else {
         <button mat-flat-button (click)="init()" i18n="@@initBalance">Init</button>
       }
     </div>
-    <app-balance-document-list [payables]="payables" />
+    <app-balance-document-list [payables]="payables()" />
     @if (summary()) {
       <app-balance-payment-list [summary]="summary()!!" />
     }

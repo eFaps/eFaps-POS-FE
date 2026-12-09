@@ -41,7 +41,7 @@ import { DocumentDialogComponent } from "../document-dialog/document-dialog.comp
   selector: "app-document-list",
   templateUrl: "./document-list.component.html",
   styleUrls: ["./document-list.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     MatFormField,

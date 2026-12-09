@@ -33,7 +33,7 @@ import { BalanceSummaryDialogComponent } from "../balance-summary-dialog/balance
   selector: "app-balance-list",
   templateUrl: "./balance-list.component.html",
   styleUrls: ["./balance-list.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatTable,
     MatSort,

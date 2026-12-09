@@ -4,6 +4,7 @@ import {
   inject,
   input,
   OnInit,
+  signal,
   ChangeDetectionStrategy,
 } from "@angular/core";
 import { MatButton } from "@angular/material/button";
@@ -25,7 +26,7 @@ import { BalanceSummarySectionComponent } from "../balance-summary-section/balan
   selector: "app-balance-summary",
   templateUrl: "./balance-summary.component.html",
   styleUrls: ["./balance-summary.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatButton,
     MatIcon,
@@ -44,8 +45,8 @@ export class BalanceSummaryComponent implements OnInit {
   subscription$ = new Subscription();
 
   summary = input.required<BalanceSummary>();
-  printer: boolean = false;
-  printerDetailed: boolean = false;
+  printer = signal(false);
+  printerDetailed = signal(false);
   private workspaceOid!: string;
 
   ngOnInit() {
@@ -53,15 +54,15 @@ export class BalanceSummaryComponent implements OnInit {
       this.workspaceService.currentWorkspace.subscribe({
         next: (workspace) => {
           if (workspace) {
-            this.printer = workspace.printCmds.some(
-              (x) => x.target === "BALANCE",
+            this.printer.set(
+              workspace.printCmds.some((x) => x.target === "BALANCE"),
             );
-            this.printerDetailed = workspace.printCmds.some(
-              (x) => x.target === "BALANCE_DETAILED",
+            this.printerDetailed.set(
+              workspace.printCmds.some((x) => x.target === "BALANCE_DETAILED"),
             );
             this.workspaceOid = workspace.oid;
           } else {
-            this.printer = false;
+            this.printer.set(false);
           }
         },
       }),

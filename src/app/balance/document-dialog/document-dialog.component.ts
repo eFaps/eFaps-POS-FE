@@ -4,6 +4,7 @@ import {
   OnInit,
   inject,
   signal,
+  computed,
   ChangeDetectionStrategy,
 } from "@angular/core";
 import {
@@ -22,7 +23,7 @@ import { DocumentComponent } from "../../shared/document/document.component";
   selector: "app-document-dialog",
   templateUrl: "./document-dialog.component.html",
   styleUrls: ["./document-dialog.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatDialogTitle,
     CdkScrollable,
@@ -37,50 +38,39 @@ export class DocumentDialogComponent implements OnInit {
 
   dialogRef = inject<MatDialogRef<DocumentDialogComponent>>(MatDialogRef);
   data = inject(MAT_DIALOG_DATA);
-  title = "";
 
   document = signal<Document | undefined>(undefined);
+  title = computed(() => {
+    const document = this.document();
+    return document
+      ? `${this.translateService.instant(this.data.type)}: ${document.number}`
+      : "";
+  });
 
   ngOnInit() {
     switch (this.data.type) {
       case "RECEIPT":
         this.documentService.getReceipt(this.data.id).subscribe({
-          next: (data) => {
-            this.document.set(data);
-            this.setTitle();
-          },
+          next: (data) => this.document.set(data),
         });
         break;
       case "INVOICE":
         this.documentService.getInvoice(this.data.id).subscribe({
-          next: (data) => {
-            this.document.set(data);
-            this.setTitle();
-          },
+          next: (data) => this.document.set(data),
         });
         break;
       case "TICKET":
         this.documentService.getTicket(this.data.id).subscribe({
-          next: (data) => {
-            this.document.set(data);
-            this.setTitle();
-          },
+          next: (data) => this.document.set(data),
         });
         break;
       case "CREDITNOTE":
         this.documentService.getCreditNote(this.data.id).subscribe({
-          next: (data) => {
-            this.document.set(data);
-            this.setTitle();
-          },
+          next: (data) => this.document.set(data),
         });
         break;
       default:
         console.log("NO DOC?");
     }
-  }
-
-  setTitle() {
-    this.title = `${this.translateService.instant(this.data.type)}: ${this.document()?.number}`;
   }
 }

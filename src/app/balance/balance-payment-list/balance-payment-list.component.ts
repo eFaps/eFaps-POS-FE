@@ -14,7 +14,7 @@ import { TranslatePipe } from "@ngx-translate/core";
   selector: "app-balance-payment-list",
   templateUrl: "./balance-payment-list.component.html",
   styleUrls: ["./balance-payment-list.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatList, MatListItem, PosLibraryModule, TranslatePipe],
 })
 export class BalancePaymentListComponent {
