@@ -1,14 +1,11 @@
-import { CdkScrollable } from "@angular/cdk/scrolling";
 import { HttpContext } from "@angular/common/http";
-import { Component, inject, output } from "@angular/core";
+import { Component, inject, output, OnInit } from "@angular/core";
 import {
   FormBuilder,
   FormGroup,
   ReactiveFormsModule,
   Validators,
 } from "@angular/forms";
-import { MatButton } from "@angular/material/button";
-import { MatDialogTitle } from "@angular/material/dialog";
 import { MatFormField, MatLabel } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
 import { MatOption, MatSelect } from "@angular/material/select";
@@ -46,7 +43,7 @@ import { TaxpayerQueryComponent } from "@shared/taxpayer-query/taxpayer-query.co
   styleUrl: "./create-contact.component.scss",
   templateUrl: "./create-contact.component.html",
 })
-export class CreateContactComponent {
+export class CreateContactComponent implements OnInit {
   private configService = inject(ConfigService);
   private contactService = inject(ContactService);
   private fb = inject(FormBuilder);
@@ -60,7 +57,7 @@ export class CreateContactComponent {
   contactForm: FormGroup;
   _virtKeyboard: boolean | null =
     this.storageService.get<boolean>("virtKeyboard");
-  useEmail: boolean = false;
+  useEmail = false;
 
   constructor() {
     this.idTypes = EnumValues.getValues(IdentificationType);

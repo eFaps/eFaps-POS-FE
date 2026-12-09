@@ -3,7 +3,7 @@ import { Directive, ElementRef, HostListener, inject } from "@angular/core";
 import { KeyboardService } from "./keyboard.service";
 
 @Directive({
-  selector: "input[virtualKeyboard], textarea[virtualKeyboard]",
+  selector: "input[appVirtualKeyboard], textarea[appVirtualKeyboard]",
 })
 export class KeyboardDirective {
   private el = inject(ElementRef);

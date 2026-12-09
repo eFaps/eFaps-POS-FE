@@ -104,7 +104,7 @@ export class StocktakingTableComponent implements OnInit {
 
   evalWarehouse(stocktaking: Stocktaking): string | undefined {
     return this.warehouses.find((warehous) => {
-      warehous.oid == stocktaking.warehouseOid;
+      return warehous.oid == stocktaking.warehouseOid;
     })?.name;
   }
 
@@ -120,7 +120,7 @@ export class StocktakingTableComponent implements OnInit {
       disableClose: true,
       data: { stocktaking: stocktaking },
     });
-    dialogRef.afterClosed().subscribe((result: any) => {
+    dialogRef.afterClosed().subscribe(() => {
       this.ngOnInit();
     });
   }

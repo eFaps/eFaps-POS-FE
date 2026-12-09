@@ -64,7 +64,7 @@ export class ContactComponent implements OnInit {
     if (contact) {
       this.searchResult.set([contact]);
       this.changeDetectorRefs.detectChanges();
-      this.searchControl.setValue(this.autoComplete!!.options.first.value);
+      this.searchControl.setValue(this.autoComplete!.options.first.value);
     }
   }
 

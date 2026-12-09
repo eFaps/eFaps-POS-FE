@@ -78,7 +78,7 @@ export class ContactTableComponent implements OnInit, OnDestroy {
   @ViewChild(MatSort, { static: true }) sort!: MatSort;
   searchForm: FormGroup;
   subscription$ = new Subscription();
-  useEmail: boolean = false;
+  useEmail = false;
 
   constructor() {
     this.searchForm = this.fb.group({
@@ -136,7 +136,7 @@ export class ContactTableComponent implements OnInit, OnDestroy {
   }
 
   loadContacts() {
-    var pageRequest: PageRequest = {
+    const pageRequest: PageRequest = {
       size: this._paginator.pageSize,
       page: this._paginator.pageIndex,
     };

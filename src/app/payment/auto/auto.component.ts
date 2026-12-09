@@ -1,9 +1,5 @@
 import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
-import {
-  ReactiveFormsModule,
-  UntypedFormBuilder,
-  Validators,
-} from "@angular/forms";
+import { ReactiveFormsModule, Validators } from "@angular/forms";
 import { MatButton } from "@angular/material/button";
 import { MatFormField, MatPrefix } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
@@ -16,9 +12,7 @@ import {
   Currency,
   MsgService,
   Payment,
-  PaymentService,
   PaymentType,
-  UtilsService,
 } from "@efaps/pos-library";
 
 import { KeypadComponent } from "../../shared/keypad/keypad.component";
@@ -51,14 +45,6 @@ export class AutoComponent extends PaymentForm {
   collectOrderId = "";
   buttonTimeout = false;
   paymentType = PaymentType.ELECTRONIC;
-
-  constructor() {
-    const paymentService = inject(PaymentService);
-    const utilsService = inject(UtilsService);
-    const fb = inject(UntypedFormBuilder);
-
-    super(paymentService, utilsService, fb);
-  }
 
   override ngOnInit() {
     super.ngOnInit();

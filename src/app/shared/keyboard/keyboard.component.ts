@@ -34,7 +34,7 @@ export class KeyboardComponent implements AfterViewInit {
 
   constructor() {
     afterRenderEffect(() => {
-      var isEnabled = this.enabled();
+      const isEnabled = this.enabled();
       if (isEnabled) {
         this.keyboardService.initKeyboard();
       }

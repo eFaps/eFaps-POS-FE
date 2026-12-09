@@ -27,7 +27,7 @@ class AuthServiceStub {
   getCurrentUsername() {
     return "usename";
   }
-  hasPermission(...permissions: Permission[]) {
+  hasPermission(..._permissions: Permission[]) {
     return false;
   }
 }

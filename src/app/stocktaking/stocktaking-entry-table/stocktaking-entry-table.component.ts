@@ -82,7 +82,7 @@ export class StocktakingEntryTableComponent {
   constructor() {
     const router = inject(Router);
 
-    this.stocktaking = <Stocktaking>router.currentNavigation()!!.extras.state;
+    this.stocktaking = <Stocktaking>router.currentNavigation()!.extras.state;
     this.allowDelete = this.stocktaking.status == "OPEN";
   }
 
@@ -96,7 +96,7 @@ export class StocktakingEntryTableComponent {
   }
 
   loadEntries() {
-    var pageRequest: PageRequest = {
+    const pageRequest: PageRequest = {
       size: this._paginator.pageSize,
       page: this._paginator.pageIndex,
     };
@@ -131,7 +131,7 @@ export class StocktakingEntryTableComponent {
     dialogRef.afterClosed().subscribe((result: any) => {
       if (result) {
         this.stocktakingService
-          .deleteEntry(this.stocktaking.id, entry.id!!)
+          .deleteEntry(this.stocktaking.id, entry.id!)
           .subscribe({
             next: () => {
               this.loadEntries();

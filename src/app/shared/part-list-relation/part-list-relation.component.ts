@@ -1,7 +1,6 @@
 import {
   Component,
   Input,
-  OnInit,
   inject,
   ChangeDetectionStrategy,
 } from "@angular/core";
@@ -13,13 +12,11 @@ import { Product, ProductRelation, ProductService } from "@efaps/pos-library";
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ["./part-list-relation.component.scss"],
 })
-export class PartListRelationComponent implements OnInit {
+export class PartListRelationComponent {
   private productService = inject(ProductService);
 
   _productRelation!: ProductRelation;
   product: Product | undefined;
-
-  ngOnInit(): void {}
 
   @Input()
   set productRelation(productRelation: ProductRelation) {

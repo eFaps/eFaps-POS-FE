@@ -1,4 +1,4 @@
-import { inject, Injector, Type } from "@angular/core";
+import { inject } from "@angular/core";
 import {
   CurrentCompany,
   CurrentUser,

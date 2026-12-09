@@ -30,7 +30,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { OrderTableComponent } from "./order-table.component";
 
 class AuthServiceStub {
-  hasPermission(val: any) {
+  hasPermission(_val: any) {
     return false;
   }
 }
@@ -56,7 +56,7 @@ class WorkspaceServiceStub {
   allowPayment() {
     return true;
   }
-  currentWorkspace: Observable<Workspace> = new Observable((observer) => {
+  currentWorkspace = new Observable<Workspace>((observer) => {
     observer.next({
       oid: "string",
       name: "string",

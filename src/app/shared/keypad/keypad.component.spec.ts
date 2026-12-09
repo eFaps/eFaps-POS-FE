@@ -8,9 +8,15 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { KeypadComponent } from "./keypad.component";
 
 class HotkeysServiceStub {
-  add() {}
-  get() {}
-  remove(_hotkey: Hotkey) {}
+  add() {
+    return;
+  }
+  get() {
+    return;
+  }
+  remove(_hotkey: Hotkey) {
+    return;
+  }
 }
 
 describe("KeypadComponent", () => {

@@ -40,7 +40,7 @@ class WorkspaceServiceStub {
 }
 class PrintServiceStub {}
 class PromotionServiceStub {
-  getPromotionInfoForDocument(type: any) {
+  getPromotionInfoForDocument(_type: any) {
     return new Observable((observer) => {
       observer.next({});
     });
@@ -49,7 +49,7 @@ class PromotionServiceStub {
 
 class DocumentServiceStub {
   getCreditNotes4SourceDocument(
-    sourceDocOid: string,
+    _sourceDocOid: string,
   ): Observable<CreditNote[]> {
     return new Observable((observer) => {
       observer.next([]);

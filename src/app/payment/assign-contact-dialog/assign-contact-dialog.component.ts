@@ -10,7 +10,6 @@ import {
 import {
   MatAccordion,
   MatExpansionPanel,
-  MatExpansionPanelContent,
   MatExpansionPanelHeader,
   MatExpansionPanelTitle,
 } from "@angular/material/expansion";

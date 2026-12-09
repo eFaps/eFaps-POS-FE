@@ -56,7 +56,7 @@ class ContactServiceStub {
 
 class ConfigServiceStub {
   getSystemConfig(): Observable<Page<Contact>> {
-    return new Observable((observer) => {});
+    return new Observable();
   }
 }
 

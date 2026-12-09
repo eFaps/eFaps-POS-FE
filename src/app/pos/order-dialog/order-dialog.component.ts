@@ -57,8 +57,8 @@ export class OrderDialogComponent implements OnInit {
   }
 
   printJobs() {
-    const dialogRef = this.dialog.open(PrintDialogComponent, {
-      data: this.printService.printJobs(this.workspace!!.oid, this.data.order),
+    this.dialog.open(PrintDialogComponent, {
+      data: this.printService.printJobs(this.workspace!.oid, this.data.order),
     });
   }
 

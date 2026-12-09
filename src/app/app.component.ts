@@ -7,8 +7,6 @@ import {
   inject,
   OnInit,
   ChangeDetectionStrategy,
-  ApplicationConfig,
-  provideAppInitializer,
 } from "@angular/core";
 import { MatIconButton } from "@angular/material/button";
 import { MatIcon, MatIconRegistry } from "@angular/material/icon";

@@ -2,7 +2,6 @@ import { NgClass } from "@angular/common";
 import {
   Component,
   Input,
-  inject,
   input,
   ChangeDetectionStrategy,
 } from "@angular/core";
@@ -14,21 +13,15 @@ import {
   MatCardImage,
   MatCardTitle,
 } from "@angular/material/card";
-import { MatDialog } from "@angular/material/dialog";
 import {
   Currency,
   InventoryEntry,
-  InventoryService,
   PosLibraryModule,
-  PosService,
   Product,
-  ProductService,
-  WorkspaceService,
 } from "@efaps/pos-library";
 import { TranslatePipe } from "@ngx-translate/core";
 
 import { AbstractProductSelector } from "../../abstract-product-selector";
-import { KeypadService, PosSyncService } from "@app/services";
 
 @Component({
   selector: "app-products-element",
@@ -56,26 +49,6 @@ export class ProductsElementComponent extends AbstractProductSelector {
   readonly size = input("large");
   readonly showPrices = input(true);
   @Input() override showInventory = false;
-
-  constructor() {
-    const workspaceService = inject(WorkspaceService);
-    const productService = inject(ProductService);
-    const posService = inject(PosService);
-    const inventoryService = inject(InventoryService);
-    const posSyncService = inject(PosSyncService);
-    const keypadService = inject(KeypadService);
-    const dialog = inject(MatDialog);
-
-    super(
-      workspaceService,
-      productService,
-      posService,
-      inventoryService,
-      posSyncService,
-      keypadService,
-      dialog,
-    );
-  }
 
   override get inventory(): InventoryEntry[] {
     return super.inventory;

@@ -19,7 +19,7 @@ import {
 import { TranslateDirective, TranslatePipe } from "@ngx-translate/core";
 import { MockDirective, MockPipe } from "ng-mocks";
 import { Observable } from "rxjs";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CommandsComponent } from "./commands.component";
 
@@ -30,7 +30,7 @@ class PosServiceStub {
   currentTicket = new Observable((observer) => {
     observer.next({});
   });
-  removeEmployeeRelationsByType = function () {};
+  removeEmployeeRelationsByType = vi.fn();
   order = signal("Guest");
 }
 class PaymentServiceStub {
@@ -67,7 +67,7 @@ describe("CommandsComponent", () => {
         MatSnackBarModule,
         CommandsComponent,
         MockDirective(TranslateDirective),
-        MockPipe(TranslatePipe, (...args) => "Hallo"),
+        MockPipe(TranslatePipe, () => "Hallo"),
       ],
       providers: [
         provideZonelessChangeDetection(),

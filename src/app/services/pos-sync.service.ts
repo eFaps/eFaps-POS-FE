@@ -10,8 +10,6 @@ export class PosSyncService {
   );
   afterProductSelected = this.afterProductSelectedSource.asObservable();
 
-  constructor() {}
-
   productSelected() {
     this.afterProductSelectedSource.next("");
   }

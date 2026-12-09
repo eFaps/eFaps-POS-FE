@@ -60,8 +60,8 @@ export class StocktakingInitComponent implements OnInit {
       this.inventoryService.getWarehouses(),
     ]).subscribe({
       next: (responses) => {
-        let stocktakings = responses[0];
-        let warehouses = responses[1];
+        const stocktakings = responses[0];
+        const warehouses = responses[1];
 
         this.warehouses = warehouses.filter((warehouse) => {
           return (

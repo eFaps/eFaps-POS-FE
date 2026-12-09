@@ -29,11 +29,11 @@ export class TotalsComponent implements OnInit {
   private dialog = inject(MatDialog);
   private posService = inject(PosService);
 
-  net: number = 0;
+  net = 0;
   taxesEntries: [string, number][] = [];
-  cross: number = 0;
-  payableAmount: number = 0;
-  totalDiscount: number = 0;
+  cross = 0;
+  payableAmount = 0;
+  totalDiscount = 0;
   currentCurrency: Currency = Currency.PEN;
   promoInfo: PromoInfo | null = null;
 

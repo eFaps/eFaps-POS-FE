@@ -27,7 +27,7 @@ class ConfigServiceStub {}
 class DocumentServiceStub {}
 class PosServiceStub {}
 class UtilsServiceStub {
-  getCurrencySymbol(som: any) {
+  getCurrencySymbol(_som: any) {
     return "PEN";
   }
 }

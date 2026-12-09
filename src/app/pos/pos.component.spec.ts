@@ -29,7 +29,7 @@ import {
 } from "@efaps/pos-library";
 import { MockComponent } from "ng-mocks";
 import { Observable } from "rxjs";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { KeypadService, PosSyncService } from "../services";
 import { CommandsComponent } from "./commands/commands.component";
@@ -54,21 +54,21 @@ class PosServiceStub {
   currentTicket = new Observable((observer) => {
     observer.next({});
   });
-  setMultiplier(multiplier: number): void {}
+  setMultiplier = vi.fn();
 }
 class MsgServiceStub {
   currentOrder = new Observable((observer) => {
     observer.next({});
   });
-  init() {}
-  publishStartEditOrder(_id: any) {}
-  publishFinishEditOrder(_id: any) {}
+  init = vi.fn();
+  publishStartEditOrder = vi.fn();
+  publishFinishEditOrder = vi.fn();
 }
 class WorkspaceServiceStub {
   getPosLayout() {
     return PosLayout.GRID;
   }
-  currentWorkspace: Observable<Workspace> = new Observable((observer) => {
+  currentWorkspace = new Observable<Workspace>((observer) => {
     observer.next({
       oid: "string",
       name: "string",
@@ -94,7 +94,7 @@ class BarcodeScannerServiceStub {
 }
 
 class ProductServiceStub {
-  getProductsByType(type: any) {
+  getProductsByType(_type: any) {
     return new Observable((observer) => {
       observer.next([]);
     });
