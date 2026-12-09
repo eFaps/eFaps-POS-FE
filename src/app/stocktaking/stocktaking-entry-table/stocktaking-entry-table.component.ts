@@ -82,7 +82,7 @@ export class StocktakingEntryTableComponent {
   constructor() {
     const router = inject(Router);
 
-    this.stocktaking = <Stocktaking>router.currentNavigation()!.extras.state;
+    this.stocktaking = router.currentNavigation()!.extras.state as Stocktaking;
     this.allowDelete = this.stocktaking.status == "OPEN";
   }
 

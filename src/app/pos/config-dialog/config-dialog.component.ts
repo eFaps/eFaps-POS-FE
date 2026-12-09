@@ -251,7 +251,9 @@ export class ConfigDialogComponent implements OnInit {
   }
 
   getBOMEntries4BOMGroup(oid: string): BOMEntry[] {
-    return this.bomEntries.has(oid) ? <BOMEntry[]>this.bomEntries.get(oid) : [];
+    return this.bomEntries.has(oid)
+      ? (this.bomEntries.get(oid) as BOMEntry[])
+      : [];
   }
 
   isBomGroupMultiple(bomGroupConfig: BOMGroupConfig) {

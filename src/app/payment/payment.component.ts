@@ -383,17 +383,17 @@ export class PaymentComponent implements OnInit, OnDestroy {
     switch (this.docType) {
       case DocumentType.RECEIPT:
         this.documentService
-          .createReceipt(this.document.id!, <Receipt>payable)
+          .createReceipt(this.document.id!, payable as Receipt)
           .subscribe(this.getObserver<Receipt>(DocumentType.RECEIPT));
         break;
       case DocumentType.INVOICE:
         this.documentService
-          .createInvoice(this.document.id!, <Invoice>payable)
+          .createInvoice(this.document.id!, payable as Invoice)
           .subscribe(this.getObserver<Invoice>(DocumentType.INVOICE));
         break;
       case DocumentType.TICKET:
         this.documentService
-          .createTicket(this.document.id!, <Ticket>payable)
+          .createTicket(this.document.id!, payable as Ticket)
           .subscribe(this.getObserver<Ticket>(DocumentType.TICKET));
         break;
     }
