@@ -3,7 +3,7 @@ import {
   withInterceptorsFromDi,
 } from "@angular/common/http";
 import { provideHttpClientTesting } from "@angular/common/http/testing";
-import { provideZonelessChangeDetection } from "@angular/core";
+import { provideZonelessChangeDetection, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { MatDialogModule } from "@angular/material/dialog";
 import { MatSnackBar, MatSnackBarModule } from "@angular/material/snack-bar";
@@ -30,6 +30,8 @@ class PosServiceStub {
   currentTicket = new Observable((observer) => {
     observer.next({});
   });
+  removeEmployeeRelationsByType = function () {};
+  order = signal("Guest");
 }
 class PaymentServiceStub {
   currentDocument = new Observable((observer) => {
@@ -51,6 +53,7 @@ class WorkspaceServiceStub {
   showInventory = function () {
     return false;
   };
+  current = signal("Guest");
 }
 
 describe("CommandsComponent", () => {

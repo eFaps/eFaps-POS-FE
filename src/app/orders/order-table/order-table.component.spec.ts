@@ -1,4 +1,4 @@
-import { provideZonelessChangeDetection } from "@angular/core";
+import { provideZonelessChangeDetection, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { ReactiveFormsModule } from "@angular/forms";
 import { MatDialogModule } from "@angular/material/dialog";
@@ -74,6 +74,10 @@ class WorkspaceServiceStub {
       flags: 0,
     });
   });
+
+  current() {
+    return signal("Guest");
+  }
 }
 class PaymentServiceStub {}
 class ContactServiceStub {}

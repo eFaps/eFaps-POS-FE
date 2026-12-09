@@ -10,7 +10,6 @@ import {
   effect,
   inject,
   signal,
-  ChangeDetectionStrategy,
   ElementRef,
   viewChild,
   AfterViewInit,
@@ -26,7 +25,6 @@ import {
   BarcodeScannerService,
   Contact,
   ContactService,
-  EmployeeService,
   Item,
   MsgService,
   PartListService,
@@ -34,7 +32,6 @@ import {
   PosService,
   Product,
   ProductService,
-  UserService,
   WorkspaceFlag,
   WorkspaceService,
   hasFlag,
@@ -58,7 +55,6 @@ import { TotalsComponent } from "./totals/totals.component";
   selector: "app-pos",
   templateUrl: "./pos.component.html",
   styleUrls: ["./pos.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     NgStyle,
     MatButton,
@@ -114,9 +110,9 @@ export class PosComponent
   private orderId: string | null = null;
   currentLayout: PosLayout = PosLayout.GRID;
 
-  _posLayouts: any | null = this.storageService.get<any>("posLayouts");
+  _posLayouts: unknown | null = this.storageService.get<unknown>("posLayouts");
 
-  _posNumPad: any | null = this.storageService.get<any>("posNumPad");
+  _posNumPad: unknown | null = this.storageService.get<unknown>("posNumPad");
 
   @ViewChild(CommandsComponent, { static: true }) cmdComp!: CommandsComponent;
   @ViewChild(ProductGridComponent) productGrid:
@@ -130,15 +126,15 @@ export class PosComponent
   private subscriptions = new Subscription();
   private requiresContact = false;
   private closing = false;
-  private dialogRef: MatDialogRef<ContactDialogComponent, any> | undefined;
+  private dialogRef: MatDialogRef<ContactDialogComponent, unknown> | undefined;
 
   constructor() {
     effect(() => {
-      let value = this.shoutOut();
+      const value = this.shoutOut();
       this.posService.shoutOut = value;
     });
     effect(() => {
-      let value = this.contact();
+      const value = this.contact();
       if (value) {
         this.posService.contactOid = value.oid == null ? value.id : value.oid;
       } else {
@@ -266,15 +262,18 @@ export class PosComponent
         },
       });
       this.dialogRef.afterClosed().subscribe({
-        next: (contactOrShoutOut) => {
+        next: (contactOrShoutOut: unknown) => {
           this.keypadService.activate();
           if (contactOrShoutOut) {
-            if (contactOrShoutOut.id) {
-              this.contact.set(contactOrShoutOut);
+            if (
+              typeof contactOrShoutOut === "object" &&
+              "id" in contactOrShoutOut
+            ) {
+              this.contact.set(contactOrShoutOut as Contact);
               this.shoutOut.set(undefined);
             } else {
               this.contact.set(undefined);
-              this.shoutOut.set(contactOrShoutOut);
+              this.shoutOut.set(contactOrShoutOut as string);
             }
           } else {
             if (!this.allowAssignShoutOut) {
@@ -411,7 +410,7 @@ export class PosComponent
   }
 
   openCatSelect() {
-    let ref = this.dialog.open(CategorySelectComponent, {});
+    const ref = this.dialog.open(CategorySelectComponent, {});
     ref.afterClosed().subscribe({
       next: (index) => {
         if (this.productGrid) {

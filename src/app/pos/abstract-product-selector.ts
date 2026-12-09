@@ -31,11 +31,11 @@ export abstract class AbstractProductSelector implements OnInit {
   private snackBar = inject(MatSnackBar);
 
   ticket: Item[] = [];
-  multiplier: number = 1;
+  multiplier = 1;
   readonly remarkMode = input(false);
 
   showInventory = false;
-  scanning: boolean = false;
+  scanning = false;
   _inventory: InventoryEntry[] = [];
 
   constructor(
