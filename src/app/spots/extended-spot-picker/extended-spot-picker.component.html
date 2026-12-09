@@ -4,7 +4,7 @@
   dynamicHeight>
   @for (floor of floors(); track floor; let i = $index) {
     <mat-tab label="{{ floor?.name }}">
-      <div class="floor" [class.sidenav]="sidenav" [style.background-image]="image(floor)">
+      <div class="floor" [class.sidenav]="sidenav" [style.background-image]="floor.image()">
         @for (spot of floor.spots; track spot; let i = $index) {
           <button
             mat-fab
@@ -38,7 +38,7 @@
     mat-fab
     (click)="togglEditMode()"
     class="{{ editMode() ? 'active' : '' }}"
-    [disabled]="guestsMode() || splitMode()"
+    [disabled]="guestsMode() || splitMode() || reassignMode()"
     matTooltip="Edit Mode">
     <mat-icon>edit</mat-icon>
   </button>
@@ -47,7 +47,7 @@
       mat-fab
       (click)="toggleGuestsMode()"
       class="{{ guestsMode() ? 'active' : '' }}"
-      [disabled]="editMode() || splitMode()"
+      [disabled]="editMode() || splitMode() || reassignMode()"
       matTooltip="Editar comensales">
       <mat-icon>groups_2</mat-icon>
     </button>
@@ -56,16 +56,24 @@
     mat-fab
     (click)="toggleSplitMode()"
     class="{{ splitMode() ? 'active' : '' }}"
-    [disabled]="editMode() || guestsMode()"
-    matTooltip="{{ 'SPOT.SPLIT.CMD' | translate }}">
+    [disabled]="editMode() || guestsMode() || reassignMode()"
+    matTooltip="Dividir en varios ordenes">
     <mat-icon>open_with</mat-icon>
+  </button>
+  <button
+    mat-fab
+    (click)="toggleReassignMode()"
+    class="{{ reassignMode() ? 'active' : '' }}"
+    [disabled]="editMode() || guestsMode() || splitMode()"
+    matTooltip="Distribuir entre ordenes">
+    <mat-icon>call_split</mat-icon>
   </button>
   <button
     (click)="showSwapModal()"
     mat-fab
     color="primary"
-    [disabled]="editMode() || guestsMode() || splitMode()"
-    matTooltip="{{ 'SPOT.SWAP.CMD' | translate }}">
+    [disabled]="editMode() || guestsMode() || splitMode() || reassignMode()"
+    matTooltip="Mover sitio">
     <mat-icon>swap_horiz</mat-icon>
   </button>
 </div>

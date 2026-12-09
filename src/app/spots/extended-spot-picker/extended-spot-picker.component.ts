@@ -6,7 +6,7 @@ import { MatIcon } from "@angular/material/icon";
 import { MatSnackBar } from "@angular/material/snack-bar";
 import { MatTab, MatTabGroup } from "@angular/material/tabs";
 import { MatTooltip } from "@angular/material/tooltip";
-import { DomSanitizer } from "@angular/platform-browser";
+import { DomSanitizer, SafeStyle } from "@angular/platform-browser";
 import {
   DocStatus,
   Floor,
@@ -49,10 +49,11 @@ export class ExtendedSpotPickerComponent
   private snackBar = inject(MatSnackBar);
 
   spotsLayout: SpotsLayout | undefined;
-  floors = signal<Floor[]>([]);
+  floors = signal<FloorEntry[]>([]);
   editMode = signal<boolean>(false);
   splitMode = signal<boolean>(false);
   guestsMode = signal<boolean>(false);
+  reassignMode = signal<boolean>(false);
   sidenav = false;
   images = new Map<string, string>();
 
@@ -64,23 +65,24 @@ export class ExtendedSpotPickerComponent
     this.spotService.getLayout().subscribe({
       next: (layout) => {
         this.spotsLayout = layout;
-        this.floors.set(layout.floors);
-        this.floors().forEach((floor) => {
-          this.imageService.getBase64Image(floor.imageOid).subscribe({
-            next: (data) => this.images.set(floor.imageOid, data ? data : ""),
+        const entries = layout.floors.map((floor) => {
+          return new FloorEntry(floor);
+        });
+        this.floors.set(entries);
+        this.floors().forEach((entry) => {
+          this.imageService.getBase64Image(entry.imageOid).subscribe({
+            next: (data) => {
+              if (data) {
+                const url = this.sanitizer.bypassSecurityTrustStyle(
+                  "url('" + data + "')",
+                );
+                entry.image.set(url);
+              }
+            },
           });
         });
       },
     });
-  }
-
-  image(floor: Floor) {
-    if (this.images.has(floor.imageOid)) {
-      return this.sanitizer.bypassSecurityTrustStyle(
-        "url('" + this.images.get(floor.imageOid) + "')",
-      );
-    }
-    return "url('')";
   }
 
   togglEditMode() {
@@ -93,6 +95,10 @@ export class ExtendedSpotPickerComponent
 
   toggleGuestsMode() {
     this.guestsMode.set(!this.guestsMode());
+  }
+
+  toggleReassignMode() {
+    this.reassignMode.set(!this.reassignMode());
   }
 
   override selectSpot(spot: Spot) {
@@ -139,15 +145,7 @@ export class ExtendedSpotPickerComponent
               orders2create.push(this.documentService.createOrder(order));
             }
             forkJoin(orders2create).subscribe({
-              next: (_) => {
-                this.spotService.getLayout().subscribe({
-                  next: (layout) => {
-                    this.spotsLayout = layout;
-                    this.floors.set(layout.floors);
-                    this.router.navigate(["/spots"]);
-                  },
-                });
-              },
+              next: (_) => this.load(),
             });
           },
         });
@@ -185,5 +183,18 @@ export class ExtendedSpotPickerComponent
       mul++;
     }
     return mul * 60 + "px";
+  }
+}
+
+export class FloorEntry {
+  image = signal<SafeStyle>("url('')");
+  name: string | undefined;
+  spots: Spot[];
+  imageOid: string;
+
+  constructor(floor: Floor) {
+    this.name = floor.name;
+    this.spots = floor.spots;
+    this.imageOid = floor.imageOid;
   }
 }
