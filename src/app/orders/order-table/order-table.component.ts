@@ -210,17 +210,19 @@ export class OrderTableComponent implements OnInit, OnDestroy {
   }
 
   reassign(order: Order) {
-    const dialogRef = this.dialog.open(ReassignDialogComponent, {
-      minWidth: "80vw",
-      minHeight: "200",
-      maxHeight: "90vh",
-      data: order,
-    });
-    dialogRef.afterClosed().subscribe((_result) => {
-      this.dataSource = new MatTableDataSource<OrderTableRow>();
-      this.ngOnInit();
-      this.changeDetectorRefs.detectChanges();
-    });
+    if (order.spot) {
+      const dialogRef = this.dialog.open(ReassignDialogComponent, {
+        minWidth: "80vw",
+        minHeight: "200",
+        maxHeight: "90vh",
+        data: order.spot,
+      });
+      dialogRef.afterClosed().subscribe((_result) => {
+        this.dataSource = new MatTableDataSource<OrderTableRow>();
+        this.ngOnInit();
+        this.changeDetectorRefs.detectChanges();
+      });
+    }
   }
 
   toggleLazyLoadOrders(_toggle: MatSlideToggleChange) {

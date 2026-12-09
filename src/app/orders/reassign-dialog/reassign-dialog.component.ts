@@ -14,6 +14,7 @@ import {
   MatDialogActions,
   MatDialogContent,
   MatDialogRef,
+  MatDialogTitle,
 } from "@angular/material/dialog";
 import { MatIconModule } from "@angular/material/icon";
 import {
@@ -24,6 +25,7 @@ import {
   Document,
   DocumentService,
   Order,
+  Spot,
 } from "@efaps/pos-library";
 import { Observable, Subscription, zip } from "rxjs";
 
@@ -37,6 +39,7 @@ import { ReassignItemComponent } from "../reassign-item/reassign-item.component"
   imports: [
     CdkScrollable,
     MatDialogContent,
+    MatDialogTitle,
     ReassignItemComponent,
     MatDialogActions,
     MatButtonModule,
@@ -48,7 +51,7 @@ export class ReassignDialogComponent implements OnInit, OnDestroy {
   private calculatorService = inject(CalculatorService);
   private dialogRef =
     inject<MatDialogRef<ReassignDialogComponent>>(MatDialogRef);
-  private data = inject(MAT_DIALOG_DATA);
+  private data: Spot = inject(MAT_DIALOG_DATA);
 
   orders = signal<Order[]>([]);
   orderLeft = signal<Order>({
@@ -94,7 +97,7 @@ export class ReassignDialogComponent implements OnInit, OnDestroy {
           if (orders) {
             const spotOrders = orders
               .filter((item) => {
-                return item.spot && item.spot.id == this.data.spot.id;
+                return item.spot && item.spot.id == this.data.id;
               })
               .sort((o1: Order, o2: Order) => {
                 if (o1.number! < o2.number!) {

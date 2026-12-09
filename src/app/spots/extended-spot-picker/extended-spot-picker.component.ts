@@ -22,6 +22,7 @@ import { forkJoin } from "rxjs";
 
 import { AbstractSpotPicker } from "../abstract-spot-picker";
 import { SplitDialogComponent } from "../split-dialog/split-dialog.component";
+import { ReassignDialogComponent } from "@app/orders/reassign-dialog/reassign-dialog.component";
 
 @Component({
   selector: "app-extended-spot-picker",
@@ -41,8 +42,7 @@ import { SplitDialogComponent } from "../split-dialog/split-dialog.component";
 })
 export class ExtendedSpotPickerComponent
   extends AbstractSpotPicker
-  implements OnInit
-{
+  implements OnInit {
   private spotService = inject(SpotService);
   private imageService = inject(ImageService);
   private sanitizer = inject(DomSanitizer);
@@ -103,57 +103,11 @@ export class ExtendedSpotPickerComponent
 
   override selectSpot(spot: Spot) {
     if (this.guestsMode()) {
-      if (spot.orders && spot.orders.length > 0) {
-        this.updateGuests(spot).subscribe({
-          next: (order) => {
-            if (order) {
-              this.load();
-              this.guestsMode.set(false);
-            }
-          },
-        });
-      } else {
-        this.snackBar.open("No selecionable", "", {
-          duration: 3000,
-        });
-      }
+      this.editGuests(spot)
     } else if (this.splitMode()) {
-      if (spot.orders && spot.orders.length > 0) {
-        const dialogRef = this.dialog.open(SplitDialogComponent, {
-          data: spot,
-        });
-        dialogRef.afterClosed().subscribe({
-          next: (quantity) => {
-            this.splitMode.set(false);
-            const orders2create = [];
-            for (let i = spot.orders!.length; i < quantity; i++) {
-              const order: Order = {
-                id: null,
-                oid: null,
-                number: null,
-                currency: this.posService.currency,
-                exchangeRate: this.posService.exchangeRate,
-                items: [],
-                status: DocStatus.OPEN,
-                netTotal: 0,
-                crossTotal: 0,
-                payableAmount: 0,
-                taxes: [],
-                spot: spot,
-                discount: null,
-              };
-              orders2create.push(this.documentService.createOrder(order));
-            }
-            forkJoin(orders2create).subscribe({
-              next: (_) => this.load(),
-            });
-          },
-        });
-      } else {
-        this.snackBar.open("No selecionable", "", {
-          duration: 3000,
-        });
-      }
+      this.split(spot);
+    } else if (this.reassignMode()) {
+      this.reassign(spot);
     } else if (!this.editMode()) {
       super.selectSpot(spot);
     }
@@ -183,6 +137,83 @@ export class ExtendedSpotPickerComponent
       mul++;
     }
     return mul * 60 + "px";
+  }
+
+  private editGuests(spot: Spot) {
+    if (spot.orders && spot.orders.length > 0) {
+      this.updateGuests(spot).subscribe({
+        next: (order) => {
+          if (order) {
+            this.load();
+            this.guestsMode.set(false);
+          }
+        },
+      });
+    } else {
+      this.snackBar.open("No selecionable", "", {
+        duration: 3000,
+      });
+    }
+  }
+
+  private split(spot: Spot) {
+    if (spot.orders && spot.orders.length > 0) {
+      const dialogRef = this.dialog.open(SplitDialogComponent, {
+        data: spot,
+      });
+      dialogRef.afterClosed().subscribe({
+        next: (quantity) => {
+          this.splitMode.set(false);
+          const orders2create = [];
+          for (let i = spot.orders!.length; i < quantity; i++) {
+            const order: Order = {
+              id: null,
+              oid: null,
+              number: null,
+              currency: this.posService.currency,
+              exchangeRate: this.posService.exchangeRate,
+              items: [],
+              status: DocStatus.OPEN,
+              netTotal: 0,
+              crossTotal: 0,
+              payableAmount: 0,
+              taxes: [],
+              spot: spot,
+              discount: null,
+            };
+            orders2create.push(this.documentService.createOrder(order));
+          }
+          forkJoin(orders2create).subscribe({
+            next: (_) => this.load(),
+          });
+        },
+      });
+    } else {
+      this.snackBar.open("No selecionable", "", {
+        duration: 3000,
+      });
+    }
+  }
+
+  private reassign(spot: Spot) {
+    if (spot.orders && spot.orders.length > 1) {
+       const dialogRef = this.dialog.open(ReassignDialogComponent, {
+        minWidth: "80vw",
+        minHeight: "200",
+        maxHeight: "90vh",
+        data: spot,
+      });
+       dialogRef.afterClosed().subscribe({
+        next: _ => {
+          this.reassignMode.set(false);
+          this.load()
+        }
+       })
+    } else {
+      this.snackBar.open("No selecionable", "", {
+        duration: 3000,
+      });
+    }
   }
 }
 
