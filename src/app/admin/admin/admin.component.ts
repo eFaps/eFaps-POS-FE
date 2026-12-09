@@ -197,7 +197,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   removeEndKey(endkey: string): void {
     const index = this.barcodeOptions.endKeys?.indexOf(endkey);
 
-    if (index && index >= 0) {
+    if (index !== undefined && index >= 0) {
       this.barcodeOptions.endKeys?.splice(index, 1);
     }
   }
