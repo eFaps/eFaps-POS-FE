@@ -17,9 +17,7 @@ import {
   SpotService,
   SpotsLayout,
 } from "@efaps/pos-library";
-import { TranslatePipe } from "@ngx-translate/core";
 import { forkJoin } from "rxjs";
-
 import { AbstractSpotPicker } from "../abstract-spot-picker";
 import { SplitDialogComponent } from "../split-dialog/split-dialog.component";
 import { ReassignDialogComponent } from "@app/orders/reassign-dialog/reassign-dialog.component";
