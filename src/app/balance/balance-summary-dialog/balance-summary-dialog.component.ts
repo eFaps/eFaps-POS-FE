@@ -13,7 +13,7 @@ import { BalanceSummaryComponent } from "../balance-summary/balance-summary.comp
   selector: "app-balance-summary-dialog",
   templateUrl: "./balance-summary-dialog.component.html",
   styleUrls: ["./balance-summary-dialog.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [BalanceSummaryComponent, MatDialogModule],
 })
 export class BalanceSummaryDialogComponent {

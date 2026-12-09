@@ -31,7 +31,7 @@ import { DocumentDialogComponent } from "../document-dialog/document-dialog.comp
   selector: "app-balance-document-list",
   templateUrl: "./balance-document-list.component.html",
   styleUrls: ["./balance-document-list.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatTable,
     MatSort,

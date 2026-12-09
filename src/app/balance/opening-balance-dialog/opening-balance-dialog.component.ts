@@ -21,7 +21,7 @@ import { EnumValues } from "enum-values";
   selector: "app-opening-balance-dialog",
   templateUrl: "./opening-balance-dialog.component.html",
   styleUrls: ["./opening-balance-dialog.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CdkScrollable,
     MatDialogContent,

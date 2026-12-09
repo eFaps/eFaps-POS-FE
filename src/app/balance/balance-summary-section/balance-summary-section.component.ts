@@ -14,7 +14,7 @@ import {
   selector: "app-balance-summary-section",
   templateUrl: "./balance-summary-section.component.html",
   styleUrls: ["./balance-summary-section.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PosLibraryModule],
 })
 export class BalanceSummarySectionComponent implements OnInit {

@@ -33,7 +33,7 @@ import { EnumValues } from "enum-values";
     MatInputModule,
   ],
   templateUrl: "./cash-entry-dialog.component.html",
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "./cash-entry-dialog.component.scss",
 })
 export class CashEntryDialogComponent {
