@@ -139,17 +139,17 @@ export class PaymentComponent implements OnInit, OnDestroy {
   balance!: Balance;
   note: string | undefined;
 
-  allowPrintPreliminary = signal<boolean>(true);;
+  allowPrintPreliminary = signal<boolean>(true);
   allowAssignSeller = signal<boolean>(true);
   activateNote = signal<boolean>(true);
-  seller = signal<Employee | undefined>(undefined)
+  seller = signal<Employee | undefined>(undefined);
 
   submitDisabled = false;
   requirePrintJob = false;
 
   private subscriptions$ = new Subscription();
   private printTicket = false;
-  
+
   private requirePayment = false;
   private submitClicked = new Subject<void>();
 
@@ -188,13 +188,13 @@ export class PaymentComponent implements OnInit, OnDestroy {
                 this.employeeService
                   .getEmployee(relations[0].employeeOid)
                   .subscribe({
-                    next: employee => { 
+                    next: (employee) => {
                       if (employee) {
-                      this.seller.set(employee)
+                        this.seller.set(employee);
                       } else {
-                        this.seller.set(undefined)
+                        this.seller.set(undefined);
                       }
-                    }
+                    },
                   }),
               );
             }
@@ -228,13 +228,12 @@ export class PaymentComponent implements OnInit, OnDestroy {
       this.workspaceService.currentWorkspace.subscribe((workspace) => {
         if (workspace) {
           this.workspaceOid = workspace.oid;
-          this.allowAssignSeller.set(hasFlag(
-            workspace,
-            WorkspaceFlag.assignSeller,
-          ));
-          this.allowPrintPreliminary.set(workspace.printCmds.some(
-            (x) => x.target === "PRELIMINARY",
-          ));
+          this.allowAssignSeller.set(
+            hasFlag(workspace, WorkspaceFlag.assignSeller),
+          );
+          this.allowPrintPreliminary.set(
+            workspace.printCmds.some((x) => x.target === "PRELIMINARY"),
+          );
           this.requirePrintJob =
             hasFlag(workspace.flags, WorkspaceFlag.jobOnPayment) &&
             workspace.printCmds.some((x) => x.target === "JOB");
@@ -382,7 +381,12 @@ export class PaymentComponent implements OnInit, OnDestroy {
       balanceOid: this.balance.oid ? this.balance.oid : this.balance.id,
       discount: this.document().discount,
       employeeRelations: this.seller()
-        ? [{ employeeOid: this.seller()!.oid, type: EmployeeRelationType.SELLER }]
+        ? [
+            {
+              employeeOid: this.seller()!.oid,
+              type: EmployeeRelationType.SELLER,
+            },
+          ]
         : undefined,
       note: this.note,
     };
@@ -518,7 +522,7 @@ export class PaymentComponent implements OnInit, OnDestroy {
         if (employee) {
           this.seller.set(employee);
         } else if (employee === null) {
-           this.seller.set(undefined);
+          this.seller.set(undefined);
         }
       },
     });
