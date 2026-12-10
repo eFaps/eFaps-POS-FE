@@ -4,7 +4,7 @@
 @if (showEmptyMsg()) {
   <h2>No se imprimió nada</h2>
 }
-@if (!showEmptyMsg && success()) {
+@if (!showEmptyMsg() && success()) {
   <h2 class="success">LISTO</h2>
 }
 @for (url of previewUrls(); track url; let i = $index) {
