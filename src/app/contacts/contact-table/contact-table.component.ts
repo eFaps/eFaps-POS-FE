@@ -5,6 +5,7 @@ import {
   OnInit,
   ViewChild,
   inject,
+  signal,
   ChangeDetectionStrategy,
 } from "@angular/core";
 import { FormBuilder, FormGroup, ReactiveFormsModule } from "@angular/forms";
@@ -44,7 +45,7 @@ import { CreateContactDialogComponent } from "../create-contact-dialog/create-co
   selector: "app-contact-table",
   templateUrl: "./contact-table.component.html",
   styleUrls: ["./contact-table.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     MatFormField,
@@ -78,7 +79,7 @@ export class ContactTableComponent implements OnInit, OnDestroy {
   @ViewChild(MatSort, { static: true }) sort!: MatSort;
   searchForm: FormGroup;
   subscription$ = new Subscription();
-  useEmail = false;
+  useEmail = signal(false);
 
   constructor() {
     this.searchForm = this.fb.group({
@@ -101,7 +102,7 @@ export class ContactTableComponent implements OnInit, OnDestroy {
         .getSystemConfig<boolean>(CONTACT_ACTIVATE_EMAIL)
         .subscribe({
           next: (value) => {
-            this.useEmail = value;
+            this.useEmail.set(value);
           },
         }),
     );
@@ -126,7 +127,7 @@ export class ContactTableComponent implements OnInit, OnDestroy {
   }
 
   get displayedColumns() {
-    return this.useEmail
+    return this.useEmail()
       ? ["name", "idType", "idNumber", "email"]
       : ["name", "idType", "idNumber"];
   }

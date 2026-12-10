@@ -22,7 +22,7 @@ import { CreateContactComponent } from "@shared/create-contact/create-contact.co
   selector: "app-create-contact-dialog",
   templateUrl: "./create-contact-dialog.component.html",
   styleUrls: ["./create-contact-dialog.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatDialogTitle,
     MatDialogContent,
