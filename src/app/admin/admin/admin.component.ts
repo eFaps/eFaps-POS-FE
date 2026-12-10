@@ -65,7 +65,7 @@ import { STOCKTAKING_ACTIVATE } from "@app/util/keys";
     MatChipInput,
     LazyElementDynamicDirective,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [LazyElementsLoaderService],
 })
 export class AdminComponent implements OnInit, OnDestroy {
@@ -82,15 +82,15 @@ export class AdminComponent implements OnInit, OnDestroy {
 
   appVersion = environment.version;
   minBEVersion = environment.minBEVersion;
-  versions: Versions | undefined;
+  versions = signal<Versions | undefined>(undefined);
   versionEntries = signal<string[][]>([]);
 
   lazyElements = signal<Extension[]>([]);
   _barcodeOptions: BarcodeOptions | null =
     this.storageService.get<BarcodeOptions>("barcodeOptions");
   barcodeOptionsForm: FormGroup;
-  stocktakingActivate = false;
-  salesReportActive = false;
+  stocktakingActivate = signal(false);
+  salesReportActive = signal(false);
   workspaceOid!: string;
 
   constructor() {
@@ -113,11 +113,11 @@ export class AdminComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.adminService.version().subscribe((versions) => {
-      this.versions = versions;
+      this.versions.set(versions);
       const entries: string[][] = [];
-      for (const key in this.versions) {
+      for (const key in versions) {
         if (key != "local" && key != "remote") {
-          entries.push([key, this.versions[key]]);
+          entries.push([key, versions[key]]);
         }
       }
       this.versionEntries.set(entries);
@@ -135,7 +135,7 @@ export class AdminComponent implements OnInit, OnDestroy {
       .getSystemConfig<boolean>(STOCKTAKING_ACTIVATE)
       .subscribe({
         next: (value) => {
-          this.stocktakingActivate = value;
+          this.stocktakingActivate.set(value);
         },
       });
 
@@ -151,12 +151,12 @@ export class AdminComponent implements OnInit, OnDestroy {
     this.workspaceService.currentWorkspace.subscribe({
       next: (workspace) => {
         if (workspace) {
-          this.salesReportActive = workspace.printCmds.some(
-            (x) => x.target === "SALESREPORT",
+          this.salesReportActive.set(
+            workspace.printCmds.some((x) => x.target === "SALESREPORT"),
           );
           this.workspaceOid = workspace.oid;
         } else {
-          this.salesReportActive = false;
+          this.salesReportActive.set(false);
         }
       },
     });

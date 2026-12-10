@@ -12,14 +12,14 @@
       </button>
     </div>
   }
-  @if (stocktakingActivate) {
+  @if (stocktakingActivate()) {
     <div>
       <button class="btn btn-success" mat-raised-button color="primary" (click)="stocktaking()">
         Stocktaking
       </button>
     </div>
   }
-  @if (salesReportActive) {
+  @if (salesReportActive()) {
     <div>
       <button class="btn btn-success" mat-raised-button color="primary" (click)="salesReport()">
         Reporte de Venta
@@ -29,10 +29,12 @@
   <div class="mat-elevation-z3 versions">
     <h1>Versions:</h1>
     <p i18n="@@versionCloud"><span class="versionKey">App: </span>{{ appVersion }}</p>
-    <p i18n="@@versionCloud"><span class="versionKey">Cloud: </span>{{ versions?.remote }}</p>
-    <p i18n="@@versionLocal"><span class="versionKey">Local BE: </span>{{ versions?.local }}</p>
-    @if (versions && minBEVersion > versions!!.local) {
-      <p class="minWarning">Minium backend version: {{ minBEVersion }}</p>
+    <p i18n="@@versionCloud"><span class="versionKey">Cloud: </span>{{ versions()?.remote }}</p>
+    <p i18n="@@versionLocal"><span class="versionKey">Local BE: </span>{{ versions()?.local }}</p>
+    @if (versions(); as versions) {
+      @if (minBEVersion > versions.local) {
+        <p class="minWarning">Minium backend version: {{ minBEVersion }}</p>
+      }
     }
     @for (entry of versionEntries(); track entry) {
       <p>

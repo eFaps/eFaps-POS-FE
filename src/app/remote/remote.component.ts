@@ -1,4 +1,9 @@
-import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
+import {
+  Component,
+  inject,
+  signal,
+  ChangeDetectionStrategy,
+} from "@angular/core";
 import {
   FormBuilder,
   FormGroup,
@@ -33,7 +38,7 @@ import { TranslatePipe } from "@ngx-translate/core";
     TranslatePipe,
   ],
   templateUrl: "./remote.component.html",
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "./remote.component.scss",
 })
 export class RemoteComponent {
@@ -43,7 +48,7 @@ export class RemoteComponent {
   private snackBar = inject(MatSnackBar);
 
   documentForm: FormGroup;
-  payables: Payable[] = [];
+  payables = signal<Payable[]>([]);
 
   constructor() {
     this.documentForm = this.fb.group({
@@ -59,8 +64,8 @@ export class RemoteComponent {
     if (number.startsWith("F")) {
       this.documentService.retrieveInvoices(number).subscribe({
         next: (invoice) => {
-          this.payables = invoice;
-          if (this.payables.length == 0) {
+          this.payables.set(invoice);
+          if (invoice.length == 0) {
             this.snackBar.open("No se incontro niguna factura", undefined, {
               duration: 3000,
             });
@@ -70,8 +75,8 @@ export class RemoteComponent {
     } else if (number.startsWith("B")) {
       this.documentService.retrieveReceipts(number).subscribe({
         next: (reciepts) => {
-          this.payables = reciepts;
-          if (this.payables.length == 0) {
+          this.payables.set(reciepts);
+          if (reciepts.length == 0) {
             this.snackBar.open("No se incontro niguna boleta", undefined, {
               duration: 3000,
             });

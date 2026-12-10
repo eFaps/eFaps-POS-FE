@@ -6,6 +6,7 @@ import {
   HostListener,
   inject,
   OnInit,
+  signal,
   ChangeDetectionStrategy,
 } from "@angular/core";
 import { MatIconButton } from "@angular/material/button";
@@ -45,7 +46,7 @@ import { ThemePickerComponent } from "./theme-picker/theme-picker.component";
   selector: "app-root",
   templateUrl: "./app.component.html",
   styleUrls: ["./app.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatProgressBar,
     MatToolbar,
@@ -81,16 +82,16 @@ export class AppComponent implements OnInit, AfterViewChecked {
 
   Permission = Permission;
   title = "app";
-  screenWidth: number;
-  workspace!: string;
-  company!: string | null;
-  spots = false;
-  inventory = false;
-  allowPayment = false;
-  showRemote = false;
+  screenWidth = signal(window.innerWidth);
+  workspace = signal("");
+  company = signal<string | null>(null);
+  spots = signal(false);
+  inventory = signal(false);
+  allowPayment = signal(false);
+  showRemote = signal(false);
   barcodeOptions: BarcodeOptions | null =
     this.storageService.get<BarcodeOptions>("barcodeOptions");
-  userInfo: User | null = null;
+  userInfo = signal<User | null>(null);
   isLoading = this.loaderService.isLoading;
 
   constructor() {
@@ -100,9 +101,8 @@ export class AppComponent implements OnInit, AfterViewChecked {
     computed(() => console.log(this.loaderService.isLoading()));
 
     translate.use(workspaceService.getLanguage());
-    this.screenWidth = window.innerWidth;
     window.onresize = () => {
-      this.screenWidth = window.innerWidth;
+      this.screenWidth.set(window.innerWidth);
     };
     this.hotkeysService.add(
       new Hotkey(
@@ -133,21 +133,20 @@ export class AppComponent implements OnInit, AfterViewChecked {
   ngOnInit() {
     this.matIconReg.setDefaultFontSetClass("material-symbols-sharp");
     this.companyService.company.subscribe({
-      next: (data) =>
-        data ? (this.company = data.label) : (this.company = null),
+      next: (data) => this.company.set(data ? data.label : null),
     });
 
     this.workspaceService.currentWorkspace.subscribe((ws) => {
       if (ws) {
-        this.workspace = ws.name;
-        this.spots = this.workspaceService.showSpots();
-        this.inventory = this.workspaceService.showInventory();
-        this.allowPayment = ws.docTypes && ws.docTypes.length > 0;
-        this.showRemote = hasFlag(ws, WorkspaceFlag.remote);
+        this.workspace.set(ws.name);
+        this.spots.set(this.workspaceService.showSpots());
+        this.inventory.set(this.workspaceService.showInventory());
+        this.allowPayment.set(ws.docTypes && ws.docTypes.length > 0);
+        this.showRemote.set(hasFlag(ws, WorkspaceFlag.remote));
       } else {
-        this.workspace = "";
-        this.spots = false;
-        this.inventory = false;
+        this.workspace.set("");
+        this.spots.set(false);
+        this.inventory.set(false);
       }
     });
     if (this.barcodeOptions != null) {
@@ -157,10 +156,10 @@ export class AppComponent implements OnInit, AfterViewChecked {
       next: (event) => {
         if ("login" == event) {
           this.userService.current().subscribe({
-            next: (user) => (this.userInfo = user),
+            next: (user) => this.userInfo.set(user),
           });
         } else {
-          this.userInfo = null;
+          this.userInfo.set(null);
         }
       },
     });

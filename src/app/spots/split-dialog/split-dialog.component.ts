@@ -25,7 +25,7 @@ import { KeypadComponent } from "../../shared/keypad/keypad.component";
   selector: "app-split-dialog",
   templateUrl: "./split-dialog.component.html",
   styleUrls: ["./split-dialog.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CdkScrollable,
     MatDialogContent,
