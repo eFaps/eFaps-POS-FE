@@ -1,4 +1,9 @@
-import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
+import {
+  Component,
+  inject,
+  signal,
+  ChangeDetectionStrategy,
+} from "@angular/core";
 import { ReactiveFormsModule, Validators } from "@angular/forms";
 import { MatButton } from "@angular/material/button";
 import { MatCardModule } from "@angular/material/card";
@@ -30,7 +35,7 @@ import { PaymentForm } from "../payment-form";
     TranslatePipe,
   ],
   templateUrl: "./redeem-credit-note.component.html",
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "./redeem-credit-note.component.scss",
 })
 export class RedeemCreditNoteComponent extends PaymentForm {
@@ -38,7 +43,7 @@ export class RedeemCreditNoteComponent extends PaymentForm {
   private snackBar = inject(MatSnackBar);
 
   documentForm: any;
-  creditNotes: CreditNote[] = [];
+  creditNotes = signal<CreditNote[]>([]);
 
   constructor() {
     super();
@@ -64,8 +69,8 @@ export class RedeemCreditNoteComponent extends PaymentForm {
 
     this.documentService.retrieveCreditNotes(number).subscribe({
       next: (creditNotes) => {
-        this.creditNotes = creditNotes;
-        if (this.creditNotes.length == 0) {
+        this.creditNotes.set(creditNotes);
+        if (creditNotes.length == 0) {
           this.snackBar.open(
             "No se incontro niguna nota de credito",
             undefined,
@@ -96,7 +101,7 @@ export class RedeemCreditNoteComponent extends PaymentForm {
       payment.amount = amount;
       this.payments.push(payment);
       this.paymentService.updatePayments(this.payments);
-      this.creditNotes = [];
+      this.creditNotes.set([]);
     }
   }
 }

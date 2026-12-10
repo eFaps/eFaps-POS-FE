@@ -18,13 +18,13 @@
     <div>
       <form class="payment-form" [formGroup]="paymentForm">
         <mat-radio-group class="collector-radio-group" formControlName="collectorFrmCtrl">
-          @for (collector of collectors; track collector; let idx = $index) {
+          @for (collector of collectors(); track collector; let idx = $index) {
             <mat-radio-button class="collector-radio-button" [value]="collector">
               {{ collector.label }}
             </mat-radio-button>
           }
         </mat-radio-group>
-        @if (collecting) {
+        @if (collecting()) {
           <mat-spinner></mat-spinner>
         }
       </form>
@@ -34,7 +34,7 @@
       class="btn btn-success"
       mat-raised-button
       color="primary"
-      [disabled]="buttonTimeout"
+      [disabled]="buttonTimeout()"
       (click)="addPayment()">
       Agregar Pago
     </button>

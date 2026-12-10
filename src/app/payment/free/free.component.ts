@@ -12,7 +12,7 @@ import { PaymentForm } from "../payment-form";
   selector: "app-free",
   templateUrl: "./free.component.html",
   styleUrls: ["./free.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     MatFormField,

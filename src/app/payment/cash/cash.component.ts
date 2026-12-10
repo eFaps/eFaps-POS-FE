@@ -13,7 +13,7 @@ import { PaymentForm } from "../payment-form";
   selector: "app-cash",
   templateUrl: "./cash.component.html",
   styleUrls: ["./cash.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     MatFormField,

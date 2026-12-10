@@ -1,4 +1,9 @@
-import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
+import {
+  Component,
+  inject,
+  signal,
+  ChangeDetectionStrategy,
+} from "@angular/core";
 import { ReactiveFormsModule, Validators } from "@angular/forms";
 import { MatButton } from "@angular/material/button";
 import { MatFormField, MatPrefix } from "@angular/material/form-field";
@@ -19,7 +24,7 @@ import { PaymentForm } from "../payment-form";
   selector: "app-card",
   templateUrl: "./card.component.html",
   styleUrls: ["./card.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     MatFormField,
@@ -34,7 +39,7 @@ import { PaymentForm } from "../payment-form";
 export class CardComponent extends PaymentForm {
   private workspaceService = inject(WorkspaceService);
 
-  cards: Card[] = [];
+  cards = signal<Card[]>([]);
 
   override ngOnInit() {
     super.ngOnInit();
@@ -44,9 +49,9 @@ export class CardComponent extends PaymentForm {
     });
     this.workspaceService.currentWorkspace.subscribe((workspace) => {
       if (workspace) {
-        this.cards = workspace.cards;
+        this.cards.set(workspace.cards);
       }
-      this.paymentForm.patchValue({ card: this.cards[0] });
+      this.paymentForm.patchValue({ card: this.cards()[0] });
     });
   }
 

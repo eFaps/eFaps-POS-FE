@@ -15,7 +15,7 @@
     </button>
   </div>
   <div>
-    @for (creditNote of creditNotes; track creditNote) {
+    @for (creditNote of creditNotes(); track creditNote) {
       <mat-card appearance="outlined" class="document-card">
         <mat-card-header>
           <mat-card-title> {{ creditNote.number }}</mat-card-title>
