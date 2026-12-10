@@ -139,15 +139,17 @@ export class PaymentComponent implements OnInit, OnDestroy {
   balance!: Balance;
   note: string | undefined;
 
-  allowPrintPreliminary = true;
-  allowAssignSeller = true;
-  activateNote = true;
+  allowPrintPreliminary = signal<boolean>(true);;
+  allowAssignSeller = signal<boolean>(true);
+  activateNote = signal<boolean>(true);
+  seller = signal<Employee | undefined>(undefined)
+
   submitDisabled = false;
   requirePrintJob = false;
 
   private subscriptions$ = new Subscription();
   private printTicket = false;
-  private _seller: Employee | null = null;
+  
   private requirePayment = false;
   private submitClicked = new Subject<void>();
 
@@ -186,7 +188,13 @@ export class PaymentComponent implements OnInit, OnDestroy {
                 this.employeeService
                   .getEmployee(relations[0].employeeOid)
                   .subscribe({
-                    next: (employee) => (this._seller = employee),
+                    next: employee => { 
+                      if (employee) {
+                      this.seller.set(employee)
+                      } else {
+                        this.seller.set(undefined)
+                      }
+                    }
                   }),
               );
             }
@@ -220,13 +228,13 @@ export class PaymentComponent implements OnInit, OnDestroy {
       this.workspaceService.currentWorkspace.subscribe((workspace) => {
         if (workspace) {
           this.workspaceOid = workspace.oid;
-          this.allowAssignSeller = hasFlag(
+          this.allowAssignSeller.set(hasFlag(
             workspace,
             WorkspaceFlag.assignSeller,
-          );
-          this.allowPrintPreliminary = workspace.printCmds.some(
+          ));
+          this.allowPrintPreliminary.set(workspace.printCmds.some(
             (x) => x.target === "PRELIMINARY",
-          );
+          ));
           this.requirePrintJob =
             hasFlag(workspace.flags, WorkspaceFlag.jobOnPayment) &&
             workspace.printCmds.some((x) => x.target === "JOB");
@@ -262,9 +270,9 @@ export class PaymentComponent implements OnInit, OnDestroy {
         .subscribe({
           next: (value) => {
             if (value != null) {
-              this.activateNote = value;
+              this.activateNote.set(value);
             } else {
-              this.activateNote = false;
+              this.activateNote.set(false);
             }
           },
         }),
@@ -373,8 +381,8 @@ export class PaymentComponent implements OnInit, OnDestroy {
       workspaceOid: this.workspaceOid,
       balanceOid: this.balance.oid ? this.balance.oid : this.balance.id,
       discount: this.document().discount,
-      employeeRelations: this.seller
-        ? [{ employeeOid: this.seller.oid, type: EmployeeRelationType.SELLER }]
+      employeeRelations: this.seller()
+        ? [{ employeeOid: this.seller()!.oid, type: EmployeeRelationType.SELLER }]
         : undefined,
       note: this.note,
     };
@@ -499,7 +507,7 @@ export class PaymentComponent implements OnInit, OnDestroy {
   assignSeller() {
     const data: EmployeeDialogData = {
       titel: "Assignar Vendedor",
-      employee: this.seller,
+      employee: this.seller(),
     };
     const ref = this.dialog.open(EmployeeDialogComponent, {
       width: "400px",
@@ -508,24 +516,12 @@ export class PaymentComponent implements OnInit, OnDestroy {
     ref.afterClosed().subscribe({
       next: (employee) => {
         if (employee) {
-          this.seller = employee;
+          this.seller.set(employee);
         } else if (employee === null) {
-          this.seller = null;
+           this.seller.set(undefined);
         }
       },
     });
-  }
-
-  set seller(seller: Employee | null) {
-    if (seller == null) {
-      this._seller = null;
-    } else {
-      this._seller = seller;
-    }
-  }
-
-  get seller(): Employee | null {
-    return this._seller;
   }
 
   addNote() {

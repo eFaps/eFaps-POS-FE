@@ -34,21 +34,19 @@
       <button mat-fab color="primary" (click)="showDiscount()" class="discount-btn">
         <mat-icon>percent_discount</mat-icon>
       </button>
-      @if (activateNote) {
+      @if (activateNote()) {
         <button mat-fab color="primary" (click)="addNote()" class="discount-btn">
           <mat-icon>note</mat-icon>
         </button>
       }
-      @if (allowAssignSeller) {
+      @if (allowAssignSeller()) {
         <div class="seller">
-          <button mat-fab color="primary" class="employee-btn" (click)="assignSeller()">
+          <button mat-fab extended color="primary" class="employee-btn" (click)="assignSeller()">
             <mat-icon>person_pin</mat-icon>
+             @if (seller()) {
+              <span>{{ seller().firstName }} {{ seller().surName }}</span>
+             }
           </button>
-          @if (seller) {
-            <div class="seller-label">
-              <span>{{ seller.firstName }} {{ seller.surName }}</span>
-            </div>
-          }
         </div>
       }
     </div>
@@ -94,7 +92,7 @@
               Enviar
             </button>
           }
-          @if (allowPrintPreliminary) {
+          @if (allowPrintPreliminary()) {
             <button mat-button (click)="printPreliminary()">
               <mat-icon class="posIcon-36">print</mat-icon>
             </button>
