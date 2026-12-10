@@ -15,7 +15,7 @@ import { Observable, timer } from "rxjs";
   selector: "app-print-display",
   templateUrl: "./print-display.component.html",
   styleUrls: ["./print-display.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatProgressSpinner],
 })
 export class PrintDisplayComponent {
@@ -27,7 +27,7 @@ export class PrintDisplayComponent {
   showEmptyMsg = signal<boolean>(false);
   success = signal<boolean>(false);
 
-  previewUrls: any[] = [];
+  previewUrls = signal<any[]>([]);
 
   @Input()
   set printObservable(printObservable: Observable<any> | undefined) {
@@ -44,7 +44,10 @@ export class PrintDisplayComponent {
                     reader.addEventListener(
                       "load",
                       () => {
-                        this.previewUrls.push(reader.result);
+                        this.previewUrls.update((urls) => [
+                          ...urls,
+                          reader.result,
+                        ]);
                         this.loaded.set(true);
                       },
                       false,

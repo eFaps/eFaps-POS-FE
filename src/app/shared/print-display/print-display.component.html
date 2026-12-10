@@ -7,6 +7,6 @@
 @if (!showEmptyMsg && success()) {
   <h2 class="success">LISTO</h2>
 }
-@for (url of previewUrls; track url; let i = $index) {
+@for (url of previewUrls(); track url; let i = $index) {
   <img [src]="url" alt="Print preview" />
 }

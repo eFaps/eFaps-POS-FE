@@ -1,8 +1,8 @@
 <div class="taxpayer-result-container mat-elevation-z8">
-  @if (isLoadingResults) {
+  @if (isLoadingResults()) {
     <mat-spinner></mat-spinner>
   }
-  <mat-table #table [dataSource]="dataSource">
+  <mat-table #table [dataSource]="dataSource()">
     <ng-container matColumnDef="id">
       <mat-header-cell *matHeaderCellDef i18n="@@taxpayer-ID">Taxpayer-ID </mat-header-cell>
       <mat-cell *matCellDef="let item"> {{ item.number }} </mat-cell>

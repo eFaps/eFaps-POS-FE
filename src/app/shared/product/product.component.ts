@@ -38,7 +38,7 @@ import { TranslatePipe } from "@ngx-translate/core";
   selector: "app-product",
   templateUrl: "./product.component.html",
   styleUrls: ["./product.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatDialogTitle,
     CdkScrollable,
@@ -79,7 +79,7 @@ export class ProductComponent implements OnInit {
     configurationBOMs: [],
     status: ProductStatus.ACTIVE,
   });
-  currentCurrency: Currency = Currency.PEN;
+  currentCurrency = signal<Currency>(Currency.PEN);
   categories = signal<string[]>([]);
   loading = signal<boolean>(true);
   showInventory = false;
@@ -89,8 +89,8 @@ export class ProductComponent implements OnInit {
 
   ngOnInit() {
     this.showInventory = this.workspaceService.showInventory();
-    this.posService.currentCurrency.subscribe(
-      (_data) => (this.currentCurrency = _data),
+    this.posService.currentCurrency.subscribe((_data) =>
+      this.currentCurrency.set(_data),
     );
     this.productService.getProduct(this.data.oid).subscribe((product) => {
       this.product.set(product);

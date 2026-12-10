@@ -19,7 +19,7 @@ import { KeypadService } from "../../services";
   selector: "app-keypad",
   templateUrl: "./keypad.component.html",
   styleUrls: ["./keypad.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatGridList, MatGridTile, MatButton, MatIcon],
 })
 export class KeypadComponent implements OnInit, OnDestroy {

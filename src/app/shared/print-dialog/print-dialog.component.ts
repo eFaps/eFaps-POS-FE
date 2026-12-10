@@ -12,7 +12,7 @@ import { PrintDisplayComponent } from "../print-display/print-display.component"
   selector: "app-print-dialog",
   templateUrl: "./print-dialog.component.html",
   styleUrls: ["./print-dialog.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CdkScrollable, MatDialogContent, PrintDisplayComponent],
 })
 export class PrintDialogComponent {

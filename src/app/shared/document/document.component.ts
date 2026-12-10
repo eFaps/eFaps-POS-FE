@@ -3,6 +3,7 @@ import {
   Component,
   OnInit,
   ViewChild,
+  computed,
   effect,
   inject,
   input,
@@ -59,7 +60,7 @@ import { PromoDialogComponent } from "../promo-dialog/promo-dialog.component";
   selector: "app-document",
   templateUrl: "./document.component.html",
   styleUrls: ["./document.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatTable,
     MatColumnDef,
@@ -116,14 +117,7 @@ export class DocumentComponent implements OnInit {
       } else {
         this.dataSource.data = [];
         this.creditNotes.set([]);
-        this.employeeRelations = [];
-      }
-      if (this.showCmd()) {
-        if (this.displayedColumns.length == 6) {
-          this.displayedColumns.push("cmd");
-        }
-      } else if (this.displayedColumns.length == 7) {
-        this.displayedColumns.pop();
+        this.employeeRelations.set([]);
       }
     });
   }
@@ -131,7 +125,7 @@ export class DocumentComponent implements OnInit {
   creditNotes = signal<CreditNote[]>([]);
   sourceDoc = signal<Document | undefined>(undefined);
 
-  displayedColumns = [
+  private readonly columns = [
     "index",
     "quantity",
     "childQuantity",
@@ -139,16 +133,20 @@ export class DocumentComponent implements OnInit {
     "crossUnitPrice",
     "crossPrice",
   ];
+  displayedColumns = computed(() =>
+    this.showCmd() ? [...this.columns, "cmd"] : this.columns,
+  );
 
   dataSource = new MatTableDataSource<DocItem>();
 
   @ViewChild(MatSort, { static: true }) sort!: MatSort;
   private workspaceOid = "";
 
-  hasCopyPrintCmd = false;
+  hasCopyPrintCmd = signal(false);
 
-  employeeRelations: EmployeeRelationDisplay[] = [];
-  promoInfo: PromoInfo | undefined;
+  employeeRelations = signal<EmployeeRelationDisplay[]>([]);
+  private employeeRelationsLoad = 0;
+  promoInfo = signal<PromoInfo | undefined>(undefined);
 
   markInvalid = input<(item: DocItem) => boolean>();
   btnIcon = input<(item: DocItem) => string>();
@@ -162,8 +160,8 @@ export class DocumentComponent implements OnInit {
       next: (workspace) => {
         if (workspace) {
           this.workspaceOid = workspace.oid;
-          this.hasCopyPrintCmd = workspace.printCmds.some(
-            (x) => x.target === "COPY",
+          this.hasCopyPrintCmd.set(
+            workspace.printCmds.some((x) => x.target === "COPY"),
           );
         }
       },
@@ -171,7 +169,7 @@ export class DocumentComponent implements OnInit {
     this.promotionService
       .getPromotionInfoForDocument(this.document()?.id!)
       .subscribe({
-        next: (promoInfo) => (this.promoInfo = promoInfo),
+        next: (promoInfo) => this.promoInfo.set(promoInfo),
       });
   }
 
@@ -239,21 +237,27 @@ export class DocumentComponent implements OnInit {
   }
 
   loadEmployeeRelations() {
-    if (this.document().employeeRelations) {
-      this.document().employeeRelations!.forEach((entry) => {
-        const relation: EmployeeRelationDisplay = {
-          type: entry.type,
-        };
-        this.employeeService.getEmployee(entry.employeeOid).subscribe({
-          next: (employee) => (relation.employee = employee),
-        });
-        this.employeeRelations.push(relation);
+    const entries = this.document().employeeRelations ?? [];
+    // ignore responses that arrive after the document changed
+    const load = ++this.employeeRelationsLoad;
+    this.employeeRelations.set(entries.map((entry) => ({ type: entry.type })));
+    entries.forEach((entry, index) => {
+      this.employeeService.getEmployee(entry.employeeOid).subscribe({
+        next: (employee) => {
+          if (load === this.employeeRelationsLoad) {
+            this.employeeRelations.update((current) =>
+              current.map((relation, i) =>
+                i === index ? { ...relation, employee } : relation,
+              ),
+            );
+          }
+        },
       });
-    }
+    });
   }
 
   hasEmployeeRelations(): boolean {
-    return this.employeeRelations.length > 0;
+    return this.employeeRelations().length > 0;
   }
 
   isChild(docItem: DocItem) {
@@ -262,7 +266,7 @@ export class DocumentComponent implements OnInit {
 
   showPromoInfo() {
     this.dialog.open(PromoDialogComponent, {
-      data: { promoInfo: this.promoInfo },
+      data: { promoInfo: this.promoInfo() },
     });
   }
 
