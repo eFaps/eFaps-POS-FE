@@ -27,7 +27,7 @@ import { AbstractProductSelector } from "../../abstract-product-selector";
   selector: "app-products-element",
   templateUrl: "./products-element.component.html",
   styleUrls: ["./products-element.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NgClass,
     MatCard,

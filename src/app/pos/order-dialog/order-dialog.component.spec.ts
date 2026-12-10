@@ -1,4 +1,4 @@
-import { provideZonelessChangeDetection } from "@angular/core";
+import { provideZonelessChangeDetection, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import {
   MAT_DIALOG_DATA,
@@ -6,19 +6,16 @@ import {
   MatDialogRef,
 } from "@angular/material/dialog";
 import { PrintService, WorkspaceService } from "@efaps/pos-library";
-import { Observable } from "rxjs";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { OrderDialogComponent } from "./order-dialog.component";
 
 class PrintServiceStub {}
 class WorkspaceServiceStub {
-  currentWorkspace = new Observable((observer) => {
-    observer.next({
-      docTypes: [],
-      printCmds: [],
-      oid: "wsOid",
-    });
+  current = signal({
+    docTypes: [],
+    printCmds: [],
+    oid: "wsOid",
   });
 }
 

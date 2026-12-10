@@ -10,19 +10,19 @@
             <app-grid-element
               [categories]="category.children"
               (categorySelected)="onChildCategorySelected($event)"
-              [currency]="currentCurrency"
+              [currency]="currentCurrency()"
               [showInventory]="showInventory"
-              [size]="size"
-              [showPrices]="showPrices"
+              [size]="size()"
+              [showPrices]="showPrices()"
               [inventory]="inventory"
               [remarkMode]="remarkMode()" />
           }
           <app-products-element
             [products]="products()"
-            [currency]="currentCurrency"
+            [currency]="currentCurrency()"
             [showInventory]="showInventory"
-            [size]="size"
-            [showPrices]="showPrices"
+            [size]="size()"
+            [showPrices]="showPrices()"
             [inventory]="inventory"
             [remarkMode]="remarkMode()" />
         </ng-template>

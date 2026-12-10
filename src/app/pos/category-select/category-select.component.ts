@@ -12,7 +12,7 @@ import { Category, ProductService } from "@efaps/pos-library";
   selector: "app-category-select",
   templateUrl: "./category-select.component.html",
   styleUrls: ["./category-select.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatButton, MatDialogModule],
 })
 export class CategorySelectComponent {

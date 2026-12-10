@@ -61,7 +61,7 @@ import { forkJoin, Observable } from "rxjs";
   selector: "app-config-dialog",
   templateUrl: "./config-dialog.component.html",
   styleUrls: ["./config-dialog.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatDialogTitle,
     CdkScrollable,

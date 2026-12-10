@@ -1,10 +1,5 @@
 import { CdkScrollable } from "@angular/cdk/scrolling";
-import {
-  Component,
-  OnInit,
-  inject,
-  ChangeDetectionStrategy,
-} from "@angular/core";
+import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
 import { MatButton } from "@angular/material/button";
 import {
   MAT_DIALOG_DATA,
@@ -30,7 +25,7 @@ import { PrintDialogComponent } from "../../shared/print-dialog/print-dialog.com
   selector: "app-order-dialog",
   templateUrl: "./order-dialog.component.html",
   styleUrls: ["./order-dialog.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatDialogTitle,
     CdkScrollable,
@@ -41,19 +36,15 @@ import { PrintDialogComponent } from "../../shared/print-dialog/print-dialog.com
     MatIcon,
   ],
 })
-export class OrderDialogComponent implements OnInit {
+export class OrderDialogComponent {
   private workspaceService = inject(WorkspaceService);
   private printService = inject(PrintService);
   private dialog = inject(MatDialog);
   dialogRef = inject<MatDialogRef<OrderDialogComponent>>(MatDialogRef);
   data = inject(MAT_DIALOG_DATA);
 
-  private workspace: Workspace | undefined = undefined;
-
-  ngOnInit() {
-    this.workspaceService.currentWorkspace.subscribe((workspace) => {
-      this.workspace = workspace == null ? undefined : workspace;
-    });
+  private get workspace(): Workspace | undefined {
+    return this.workspaceService.current() ?? undefined;
   }
 
   printJobs() {
