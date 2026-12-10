@@ -42,7 +42,7 @@ import { merge } from "rxjs";
   selector: "app-split-order-dialog",
   templateUrl: "./split-order-dialog.component.html",
   styleUrls: ["./split-order-dialog.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CdkScrollable,
     MatDialogContent,
