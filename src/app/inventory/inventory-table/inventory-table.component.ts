@@ -32,7 +32,7 @@ import {
   selector: "app-inventory-table",
   templateUrl: "./inventory-table.component.html",
   styleUrls: ["./inventory-table.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatFormField,
     MatInput,

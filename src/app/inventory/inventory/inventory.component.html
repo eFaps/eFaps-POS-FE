@@ -1,6 +1,6 @@
 <mat-tab-group>
-  @for (warehouse of warehouses; track warehouse; let i = $index) {
-    <mat-tab label="{{ warehouses[i].name }}">
+  @for (warehouse of warehouses(); track warehouse) {
+    <mat-tab label="{{ warehouse.name }}">
       <ng-template matTabContent>
         <app-inventory-table [warehouse]="warehouse" />
       </ng-template>

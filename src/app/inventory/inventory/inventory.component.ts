@@ -2,6 +2,7 @@ import {
   Component,
   OnInit,
   inject,
+  signal,
   ChangeDetectionStrategy,
 } from "@angular/core";
 import { MatTab, MatTabContent, MatTabGroup } from "@angular/material/tabs";
@@ -13,18 +14,18 @@ import { InventoryTableComponent } from "../inventory-table/inventory-table.comp
   selector: "app-inventory",
   templateUrl: "./inventory.component.html",
   styleUrls: ["./inventory.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatTabGroup, MatTab, MatTabContent, InventoryTableComponent],
 })
 export class InventoryComponent implements OnInit {
   private inventoryService = inject(InventoryService);
 
-  warehouses: Warehouse[] = [];
+  warehouses = signal<Warehouse[]>([]);
 
   ngOnInit() {
     this.inventoryService.getWarehouses().subscribe((_warehouses) => {
       if (_warehouses) {
-        _warehouses.forEach((_warehouse) => this.warehouses.push(_warehouse));
+        this.warehouses.update((current) => [...current, ..._warehouses]);
       }
     });
   }
