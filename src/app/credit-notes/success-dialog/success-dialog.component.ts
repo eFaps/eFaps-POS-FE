@@ -23,7 +23,7 @@ import { PrintDisplayComponent } from "../../shared/print-display/print-display.
   selector: "app-success-dialog",
   templateUrl: "./success-dialog.component.html",
   styleUrls: ["./success-dialog.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatDialogTitle,
     CdkScrollable,

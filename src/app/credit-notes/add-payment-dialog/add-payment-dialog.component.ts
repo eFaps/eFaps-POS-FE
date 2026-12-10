@@ -24,7 +24,7 @@ import { TranslatePipe } from "@ngx-translate/core";
   selector: "app-add-payment-dialog",
   templateUrl: "./add-payment-dialog.component.html",
   styleUrls: ["./add-payment-dialog.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     MatFormField,

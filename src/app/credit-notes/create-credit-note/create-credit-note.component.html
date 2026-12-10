@@ -36,7 +36,7 @@
       <ng-template matStepLabel>Eligir items</ng-template>
       <div class="documents" [style.flex-direction]="flexDirection()">
         <div>
-          <app-document [document]="sourceDocument" [showContact]="true"></app-document>
+          <app-document [document]="sourceDocument()!" [showContact]="true"></app-document>
         </div>
         <div>
           @if (activatePartial()) {
@@ -47,7 +47,7 @@
             </div>
           }
           <app-document
-            [document]="creditNote!!"
+            [document]="creditNote()!"
             [showContact]="true"
             [showCmd]="activatePartial()"
             (itemClick)="itemClick($event)"
