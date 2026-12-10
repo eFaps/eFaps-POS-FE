@@ -59,7 +59,7 @@ interface Reason {
   selector: "app-create-credit-note",
   templateUrl: "./create-credit-note.component.html",
   styleUrls: ["./create-credit-note.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     FormsModule,
@@ -112,18 +112,18 @@ export class CreateCreditNoteComponent implements OnInit {
     },
   ];
 
-  sourceDocument!: Payable;
-  creditNote!: CreditNote;
+  sourceDocument = signal<Payable | undefined>(undefined);
+  creditNote = signal<CreditNote | undefined>(undefined);
   balance: Balance | undefined;
   payment = true;
   payments = signal<Payment[]>([]);
   PaymentType = PaymentType;
   workspaceOid!: string;
   print = false;
-  permitPartial = false;
+  permitPartial = signal(false);
   validating = signal<boolean>(true);
   emitable = signal<boolean>(false);
-  loading = false;
+  loading = signal(false);
 
   activatePartial = signal<boolean>(false);
 
@@ -159,7 +159,7 @@ export class CreateCreditNoteComponent implements OnInit {
         case "RECEIPT":
           this.documentService.getReceipt(sourceId).subscribe({
             next: (receipt) => {
-              this.sourceDocument = receipt;
+              this.sourceDocument.set(receipt);
               this.canBeEmited();
               this.initCreditNote();
             },
@@ -168,7 +168,7 @@ export class CreateCreditNoteComponent implements OnInit {
         case "INVOICE":
           this.documentService.getInvoice(sourceId).subscribe({
             next: (invoice) => {
-              this.sourceDocument = invoice;
+              this.sourceDocument.set(invoice);
               this.canBeEmited();
               this.initCreditNote();
             },
@@ -180,16 +180,15 @@ export class CreateCreditNoteComponent implements OnInit {
       .getSystemConfig<boolean>(CREDITNOTE_PERMITPARTIAL)
       .subscribe({
         next: (value) => {
-          this.permitPartial = value;
+          this.permitPartial.set(value);
         },
       });
   }
 
   private canBeEmited() {
+    const sourceDocument = this.sourceDocument()!;
     const sourceOid =
-      this.sourceDocument.oid != null
-        ? this.sourceDocument.oid
-        : this.sourceDocument.id!;
+      sourceDocument.oid != null ? sourceDocument.oid : sourceDocument.id!;
     this.documentService
       .creditNoteEmitValidity({ sourceOid: sourceOid })
       .subscribe({
@@ -202,8 +201,9 @@ export class CreateCreditNoteComponent implements OnInit {
 
   initCreditNote() {
     if (this.balance) {
-      this.creditNote = {
-        ...clone(this.sourceDocument),
+      const sourceDocument = this.sourceDocument()!;
+      this.creditNote.set({
+        ...clone(sourceDocument),
         balanceOid: this.balance.oid ? this.balance.oid : this.balance.id,
         type: "CREDITNOTE",
         sourceDocOid: "",
@@ -211,8 +211,8 @@ export class CreateCreditNoteComponent implements OnInit {
         id: null,
         oid: null,
         number: null,
-      };
-      this.sourceDocument.payments.forEach((sourcePayment) => {
+      });
+      sourceDocument.payments.forEach((sourcePayment) => {
         const payment = clone(sourcePayment);
         payment.amount = -payment.amount;
 
@@ -225,7 +225,7 @@ export class CreateCreditNoteComponent implements OnInit {
   }
 
   createCreditNote() {
-    const total = this.creditNote.crossTotal;
+    const total = this.creditNote()!.crossTotal;
     const paymentAmount = this.payments().reduce(
       (accumulator, current) => accumulator + current.amount,
       0,
@@ -251,26 +251,25 @@ export class CreateCreditNoteComponent implements OnInit {
   }
 
   private createInternal() {
-    this.loading = true;
-    this.creditNote!.sourceDocOid = this.sourceDocument.oid
-      ? this.sourceDocument.oid
-      : this.sourceDocument.id!;
+    this.loading.set(true);
+    const sourceDocument = this.sourceDocument()!;
+    const creditNote = this.creditNote()!;
+    creditNote.sourceDocOid = sourceDocument.oid
+      ? sourceDocument.oid
+      : sourceDocument.id!;
     if (this.payment) {
-      this.creditNote!.payments = this.payments();
+      creditNote.payments = this.payments();
     }
-    this.creditNote!.items = this.creditNote!.items.filter(
-      (item) => item.quantity > 0,
-    );
-    this.creditNote!.creditReason =
-      this.reasonFormGroup.value.creditNoteReason.key;
-    this.documentService.createCreditNote(this.creditNote!).subscribe({
+    creditNote.items = creditNote.items.filter((item) => item.quantity > 0);
+    creditNote.creditReason = this.reasonFormGroup.value.creditNoteReason.key;
+    this.documentService.createCreditNote(creditNote).subscribe({
       next: (doc) => {
         this.router.navigate(["/balance"]);
         this.showSuccess(doc);
-        this.loading = false;
+        this.loading.set(false);
       },
       error: () => {
-        this.loading = false;
+        this.loading.set(false);
       },
     });
   }
@@ -299,7 +298,7 @@ export class CreateCreditNoteComponent implements OnInit {
   }
 
   openPaymentDialog() {
-    let amount = this.sourceDocument.crossTotal;
+    let amount = this.sourceDocument()!.crossTotal;
     this.payments().forEach((payment) => {
       amount = amount + payment.amount;
     });
@@ -311,8 +310,8 @@ export class CreateCreditNoteComponent implements OnInit {
         this.payments.update((current) => {
           current.push({
             amount: -data.amount,
-            currency: this.creditNote.currency,
-            exchangeRate: this.creditNote!.exchangeRate,
+            currency: this.creditNote()!.currency,
+            exchangeRate: this.creditNote()!.exchangeRate,
             type: data.paymentType,
           });
           return [...current];
@@ -328,7 +327,7 @@ export class CreateCreditNoteComponent implements OnInit {
 
   private calculate() {
     this.calculatorService
-      .calculateDoc(this.creditNote, this.sourceDocument.id!)
+      .calculateDoc(this.creditNote()!, this.sourceDocument()!.id!)
       .subscribe({
         next: (doc) => {
           this.payments.update((current) => {
@@ -342,12 +341,12 @@ export class CreateCreditNoteComponent implements OnInit {
   }
 
   private setItem(docItem: DocItem) {
-    const item = this.creditNote.items.find((item) => {
+    const item = this.creditNote()!.items.find((item) => {
       return item.index == docItem.index;
     });
     if (item) {
       if (item.quantity == 0) {
-        this.sourceDocument.items.find((sourceItem) => {
+        this.sourceDocument()!.items.find((sourceItem) => {
           item.quantity = sourceItem.quantity;
         });
       } else {
@@ -370,33 +369,34 @@ export class CreateCreditNoteComponent implements OnInit {
   }
 
   toggle() {
-    this.creditNote.items.forEach((item) => {
+    this.creditNote()!.items.forEach((item) => {
       this.setItem(item);
     });
     this.calculate();
   }
 
   get creditNoteReasons(): Reason[] {
-    return this.permitPartial
+    return this.permitPartial()
       ? this._creditNoteReasons
       : this._creditNoteReasons.filter((reason) => reason.partial == false);
   }
 
   onSelectionChange(_event: StepperSelectionEvent) {
     this.activatePartial.set(
-      this.permitPartial && this.reasonFormGroup.value.creditNoteReason.partial,
+      this.permitPartial() &&
+        this.reasonFormGroup.value.creditNoteReason.partial,
     );
   }
 
   get valid(): boolean {
-    return this.emitable() && !this.loading;
+    return this.emitable() && !this.loading();
   }
 
   selectionCompleted(): boolean {
     return (
       this.reasonFormGroup.valid &&
       (!this.activatePartial() ||
-        (this.activatePartial() && this.creditNote.crossTotal > 0))
+        (this.activatePartial() && this.creditNote()!.crossTotal > 0))
     );
   }
 
