@@ -44,7 +44,7 @@
           <button mat-fab extended color="primary" class="employee-btn" (click)="assignSeller()">
             <mat-icon>person_pin</mat-icon>
              @if (seller()) {
-              <span>{{ seller().firstName }} {{ seller().surName }}</span>
+              <span>{{ seller()!.firstName }} {{ seller()!.surName }}</span>
              }
           </button>
         </div>
