@@ -14,12 +14,12 @@
     <ng-container matColumnDef="warnings">
       <mat-header-cell *matHeaderCellDef></mat-header-cell>
       <mat-cell *matCellDef="let item">
-        @if (item.homeState != "HABIDO") {
+        @if (item.homeState !== "HABIDO") {
           <mat-icon class="posIcon-36" [matTooltip]="'Condición del Contribuyente: ' + item.state"
             >warning</mat-icon
           >
         }
-        @if (item.state != "ACTIVO") {
+        @if (item.state !== "ACTIVO") {
           <mat-icon class="posIcon-36" [matTooltip]="'Estado del Contribuyente: ' + item.homeState"
             >warning</mat-icon
           >

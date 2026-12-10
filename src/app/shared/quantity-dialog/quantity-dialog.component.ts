@@ -1,17 +1,6 @@
 import { CdkScrollable } from "@angular/cdk/scrolling";
-import {
-  Component,
-  computed,
-  inject,
-  KeyValueDiffers,
-  signal,
-} from "@angular/core";
-import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from "@angular/forms";
+import { Component, computed, inject, signal } from "@angular/core";
+import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { MatButton } from "@angular/material/button";
 import {
   MAT_DIALOG_DATA,

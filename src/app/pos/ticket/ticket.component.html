@@ -81,7 +81,7 @@
         [attr.colspan]="displayedColumns().length"
         class="relation-detail">
         @for (relation of item.product.relations; track relation) {
-          @if (relation.type == "SALESBOM") {
+          @if (relation.type === "SALESBOM") {
             <app-part-list-relation [productRelation]="relation"></app-part-list-relation>
           }
         }
@@ -93,6 +93,6 @@
       mat-row
       *matRowDef="let row; columns: ['relationDetail']"
       class="details-row"
-      [class.details-partlist]="row.product.type == 'PARTLIST'"></tr>
+      [class.details-partlist]="row.product.type === 'PARTLIST'"></tr>
   </table>
 </div>

@@ -6,7 +6,7 @@
         <mat-step [stepControl]="step.formGroup" [optional]="step.optional">
           <form [formGroup]="step.formGroup">
             <ng-template matStepLabel>{{ step.label }}</ng-template>
-            @if (step.type == "BOMGRP") {
+            @if (step.type === "BOMGRP") {
               <mat-button-toggle-group
                 [formControlName]="step.ctrlName"
                 [multiple]="isBomGroupMultiple(step.bomGroup!)">
@@ -16,7 +16,7 @@
                   </mat-button-toggle>
                 }
               </mat-button-toggle-group>
-            } @else if (step.type == "REMARK") {
+            } @else if (step.type === "REMARK") {
               <div class="indicationSet">
                 @for (indicationSet of product.indicationSets; track indicationSet) {
                   <div>{{ indicationSet.name }}</div>
@@ -52,7 +52,7 @@
                     class="left" />
                 </mat-chip-grid>
               </mat-form-field>
-            } @else if (step.type == "INDIVIDUAL") {
+            } @else if (step.type === "INDIVIDUAL") {
               <mat-radio-group formControlName="selectedIndividual">
                 @for (product of individualProducts(); track product) {
                   <mat-radio-button class="example-radio-button" [value]="product"

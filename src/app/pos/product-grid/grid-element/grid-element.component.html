@@ -2,7 +2,7 @@
   @for (category of categories; track category; let i = $index) {
     <mat-tab>
       <ng-template mat-tab-label>
-        @if (category.name == "PLACEHOLDER") {
+        @if (category.name === "PLACEHOLDER") {
           <mat-icon class="example-tab-icon">turned_in_not</mat-icon>
         }
         {{ category?.name }}
