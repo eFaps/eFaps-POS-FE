@@ -19,7 +19,7 @@ import { RedeemCreditNoteComponent } from "../redeem-credit-note/redeem-credit-n
   selector: "app-payment-type",
   templateUrl: "./payment-type.component.html",
   styleUrls: ["./payment-type.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatTabGroup,
     MatTab,

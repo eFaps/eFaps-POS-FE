@@ -1,4 +1,9 @@
-import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
+import {
+  Component,
+  inject,
+  signal,
+  ChangeDetectionStrategy,
+} from "@angular/core";
 import { ReactiveFormsModule, Validators } from "@angular/forms";
 import { MatButton } from "@angular/material/button";
 import { MatFormField, MatPrefix } from "@angular/material/form-field";
@@ -22,7 +27,7 @@ import { PaymentForm } from "../payment-form";
   selector: "app-auto",
   templateUrl: "./auto.component.html",
   styleUrls: ["./auto.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     MatFormField,
@@ -39,11 +44,11 @@ export class AutoComponent extends PaymentForm {
   private collectService = inject(CollectService);
   private msgService = inject(MsgService);
 
-  collecting = false;
-  collectors: Collector[] = [];
+  collecting = signal(false);
+  collectors = signal<Collector[]>([]);
   mappingKey = "";
   collectOrderId = "";
-  buttonTimeout = false;
+  buttonTimeout = signal(false);
   paymentType = PaymentType.ELECTRONIC;
 
   override ngOnInit() {
@@ -55,8 +60,8 @@ export class AutoComponent extends PaymentForm {
     this.subscription$.add(
       this.collectService.getCollectors().subscribe({
         next: (collectors) => {
-          this.collectors = collectors;
-          this.paymentForm.patchValue({ collectorFrmCtrl: this.collectors[0] });
+          this.collectors.set(collectors);
+          this.paymentForm.patchValue({ collectorFrmCtrl: collectors[0] });
         },
       }),
     );
@@ -76,8 +81,8 @@ export class AutoComponent extends PaymentForm {
   override addPayment() {
     const amount = this.utilsService.parse(this.paymentForm.value.amount);
     if (amount > 0 && this.paymentForm.value.collectorFrmCtrl) {
-      this.buttonTimeout = true;
-      this.collecting = true;
+      this.buttonTimeout.set(true);
+      this.collecting.set(true);
       this.collectService
         .startCollect(
           this.paymentForm.value.collectorFrmCtrl.key,
@@ -94,7 +99,7 @@ export class AutoComponent extends PaymentForm {
           },
         });
       setTimeout(() => {
-        this.buttonTimeout = false;
+        this.buttonTimeout.set(false);
       }, 3000);
     }
   }
@@ -108,7 +113,7 @@ export class AutoComponent extends PaymentForm {
               this.updatePayment4Collection(collectOrderId);
               break;
             case "CANCELED":
-              this.collecting = false;
+              this.collecting.set(false);
               break;
             case "PENDING":
             default:
@@ -119,8 +124,8 @@ export class AutoComponent extends PaymentForm {
   }
 
   private updatePayment4Collection(collectOrderId: string) {
-    if (this.collecting) {
-      this.collecting = false;
+    if (this.collecting()) {
+      this.collecting.set(false);
       this.collectService.getCollectOrder(collectOrderId).subscribe({
         next: (order) => {
           this.evalPaymentType(order);

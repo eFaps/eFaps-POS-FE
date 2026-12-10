@@ -18,7 +18,7 @@
     <div>
       <form class="payment-form" [formGroup]="paymentForm">
         <mat-radio-group class="card-radio-group" formControlName="card">
-          @for (card of cards; track card; let idx = $index) {
+          @for (card of cards(); track card; let idx = $index) {
             <mat-radio-button class="card-radio-button" [value]="card">
               {{ card.label }}
             </mat-radio-button>

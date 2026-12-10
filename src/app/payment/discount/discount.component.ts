@@ -3,6 +3,7 @@ import {
   OnDestroy,
   OnInit,
   inject,
+  signal,
   ChangeDetectionStrategy,
 } from "@angular/core";
 import {
@@ -37,7 +38,7 @@ import { Subscription } from "rxjs";
   selector: "app-discount",
   templateUrl: "./discount.component.html",
   styleUrls: ["./discount.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatButton,
     ReactiveFormsModule,
@@ -63,7 +64,7 @@ export class DiscountComponent implements OnInit, OnDestroy {
   private subscriptions$ = new Subscription();
   amountForm: FormGroup;
   percentForm: FormGroup;
-  _discounts: Discount[] = [];
+  _discounts = signal<Discount[]>([]);
   currency!: string;
 
   constructor() {
@@ -79,7 +80,7 @@ export class DiscountComponent implements OnInit, OnDestroy {
     this.subscriptions$.add(
       this.workspaceService.currentWorkspace.subscribe((ws) => {
         if (ws) {
-          this._discounts = ws.discounts;
+          this._discounts.set(ws.discounts);
         }
       }),
     );
@@ -90,7 +91,7 @@ export class DiscountComponent implements OnInit, OnDestroy {
   }
 
   get percentDiscounts() {
-    return this._discounts
+    return this._discounts()
       .filter(
         (discount) =>
           discount.type == DiscountType.PERCENT &&
@@ -101,7 +102,7 @@ export class DiscountComponent implements OnInit, OnDestroy {
   }
 
   get amountDiscounts() {
-    return this._discounts
+    return this._discounts()
       .filter(
         (discount) =>
           discount.type == DiscountType.AMOUNT &&
@@ -112,7 +113,7 @@ export class DiscountComponent implements OnInit, OnDestroy {
   }
 
   get manualPercent(): boolean {
-    return this._discounts.some(
+    return this._discounts().some(
       (discount) =>
         discount.type == DiscountType.PERCENT &&
         (!discount.value || discount.value <= 0),
@@ -120,7 +121,7 @@ export class DiscountComponent implements OnInit, OnDestroy {
   }
 
   get manualAmount(): boolean {
-    return this._discounts.some(
+    return this._discounts().some(
       (discount) =>
         discount.type == DiscountType.AMOUNT &&
         (!discount.value || discount.value <= 0),
@@ -130,7 +131,7 @@ export class DiscountComponent implements OnInit, OnDestroy {
   applyPercentAmount() {
     if (this.percentForm.valid) {
       const percent = Number(this.percentForm.get("percent")!.value);
-      const discount = this._discounts.find(
+      const discount = this._discounts().find(
         (discount) =>
           discount.type == DiscountType.PERCENT &&
           (!discount.value || discount.value <= 0),
@@ -142,7 +143,7 @@ export class DiscountComponent implements OnInit, OnDestroy {
   applyManualAmount() {
     if (this.amountForm.valid) {
       const amount = Number(this.amountForm.get("amount")!.value);
-      const discount = this._discounts.find(
+      const discount = this._discounts().find(
         (discount) =>
           discount.type == DiscountType.AMOUNT &&
           (!discount.value || discount.value <= 0),
