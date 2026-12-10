@@ -6,3 +6,4 @@ export const STOCKTAKING_ACTIVATE = "org.efaps.pos.Stocktaking.Activate";
 export const PAYABLE_ACTIVATENOTE = "org.efaps.pos.Payable.ActivateNote";
 export const CREDITNOTE_PERMITPARTIAL =
   "org.efaps.pos.CreditNote.PermitPartial";
+export const GUESTS_ACTIVATE = "org.efaps.pos.Guests.Activate";

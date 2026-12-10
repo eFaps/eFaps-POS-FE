@@ -28,4 +28,10 @@
       <span>{{ total.amount | posCurrency: total.currency }}</span>
     }
   </div>
+  @if (registerGuests()) {
+    <div class="total">
+      <span>Comensales</span>
+      <span>{{ guests }}</span>
+    </div>
+  }
 </div>
