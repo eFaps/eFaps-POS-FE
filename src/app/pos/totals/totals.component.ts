@@ -1,10 +1,10 @@
 import {
   Component,
-  OnInit,
-  effect,
+  computed,
   inject,
   ChangeDetectionStrategy,
 } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { MatButton } from "@angular/material/button";
 import { MatDialog } from "@angular/material/dialog";
 import { MatList, MatListItem } from "@angular/material/list";
@@ -15,6 +15,7 @@ import {
   PromoInfo,
 } from "@efaps/pos-library";
 import { TranslatePipe } from "@ngx-translate/core";
+import { map } from "rxjs";
 
 import { PromoDialogComponent } from "@shared//promo-dialog/promo-dialog.component";
 
@@ -22,51 +23,33 @@ import { PromoDialogComponent } from "@shared//promo-dialog/promo-dialog.compone
   selector: "app-totals",
   templateUrl: "./totals.component.html",
   styleUrls: ["./totals.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatList, MatListItem, MatButton, PosLibraryModule, TranslatePipe],
 })
-export class TotalsComponent implements OnInit {
+export class TotalsComponent {
   private dialog = inject(MatDialog);
   private posService = inject(PosService);
 
-  net = 0;
-  taxesEntries: [string, number][] = [];
-  cross = 0;
-  payableAmount = 0;
-  totalDiscount = 0;
-  currentCurrency: Currency = Currency.PEN;
-  promoInfo: PromoInfo | null = null;
-
-  constructor() {
-    effect(() => {
-      this.promoInfo = this.posService.promotionInfo();
-      if (this.promoInfo != null) {
-        this.totalDiscount = this.promoInfo.crossTotalDiscount;
-      } else {
-        this.totalDiscount = 0;
-      }
-    });
-  }
-
-  ngOnInit() {
-    this.posService.currentCurrency.subscribe(
-      (_data) => (this.currentCurrency = _data),
-    );
-    this.posService.currentNetTotal.subscribe((_data) => (this.net = _data));
-    this.posService.currentTaxes.subscribe((_data) => {
-      this.taxesEntries = Array.from(_data.entries());
-    });
-    this.posService.currentCrossTotal.subscribe(
-      (_data) => (this.cross = _data),
-    );
-    this.posService.currentPayableAmount.subscribe(
-      (_data) => (this.payableAmount = _data),
-    );
-  }
+  net = toSignal(this.posService.currentNetTotal, { initialValue: 0 });
+  taxesEntries = toSignal(
+    this.posService.currentTaxes.pipe(
+      map((taxes) => Array.from(taxes.entries())),
+    ),
+    { initialValue: [] as [string, number][] },
+  );
+  cross = toSignal(this.posService.currentCrossTotal, { initialValue: 0 });
+  payableAmount = toSignal(this.posService.currentPayableAmount, {
+    initialValue: 0,
+  });
+  currentCurrency = toSignal(this.posService.currentCurrency, {
+    initialValue: Currency.PEN,
+  });
+  promoInfo = computed<PromoInfo | null>(() => this.posService.promotionInfo());
+  totalDiscount = computed(() => this.promoInfo()?.crossTotalDiscount ?? 0);
 
   showPromoInfo() {
     this.dialog.open(PromoDialogComponent, {
-      data: { promoInfo: this.promoInfo },
+      data: { promoInfo: this.promoInfo() },
     });
   }
 }

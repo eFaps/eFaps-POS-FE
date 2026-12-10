@@ -4,6 +4,7 @@ import {
   inject,
   input,
   output,
+  signal,
   ChangeDetectionStrategy,
 } from "@angular/core";
 import { MatIcon } from "@angular/material/icon";
@@ -34,7 +35,7 @@ const placeHolder: CategoryNode = {
   selector: "app-grid-element",
   templateUrl: "./grid-element.component.html",
   styleUrls: ["./grid-element.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatTabGroup,
     MatTab,
@@ -58,7 +59,7 @@ export class GridElementComponent {
 
   selectedTabIndex = 0;
   currentCategory!: CategoryNode;
-  products: Product[] = [];
+  products = signal<Product[]>([]);
 
   tabChanged(event: MatTabChangeEvent) {
     const category = this._categories[event.index];
@@ -68,10 +69,10 @@ export class GridElementComponent {
       this.productService
         .getProductsByCategory(this.currentCategory.oid)
         .subscribe({
-          next: (products) => (this.products = products),
+          next: (products) => this.products.set(products),
         });
     } else {
-      this.products = [];
+      this.products.set([]);
     }
   }
 
@@ -91,10 +92,10 @@ export class GridElementComponent {
       this.productService
         .getProductsByCategory(this.currentCategory.oid)
         .subscribe({
-          next: (products) => (this.products = products),
+          next: (products) => this.products.set(products),
         });
     } else {
-      this.products = [];
+      this.products.set([]);
     }
   }
 }

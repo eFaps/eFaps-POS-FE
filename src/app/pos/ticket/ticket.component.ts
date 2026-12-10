@@ -1,10 +1,12 @@
 import {
+  ChangeDetectorRef,
   Component,
-  effect,
+  computed,
   inject,
   input,
   OnInit,
   output,
+  signal,
   ChangeDetectionStrategy,
 } from "@angular/core";
 import { MatButton, MatIconButton } from "@angular/material/button";
@@ -41,7 +43,7 @@ import { PromoDialogComponent } from "@shared//promo-dialog/promo-dialog.compone
   selector: "app-ticket",
   templateUrl: "./ticket.component.html",
   styleUrls: ["./ticket.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatTable,
     MatColumnDef,
@@ -64,8 +66,9 @@ export class TicketComponent implements OnInit {
   private posService = inject(PosService);
   private snackBar = inject(MatSnackBar);
   private dialog = inject(MatDialog);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
-  displayedColumns = [
+  private readonly columns = [
     "quantity",
     "childQuantity",
     "productDesc",
@@ -75,34 +78,29 @@ export class TicketComponent implements OnInit {
     "modify",
   ];
   dataSource = new MatTableDataSource<Item>();
-  currentCurrency: Currency = Currency.PEN;
-  multiplier = 0;
-  promoInfo: PromoInfo | null = null;
+  currentCurrency = signal<Currency>(Currency.PEN);
+  multiplier = signal(0);
+  promoInfo = computed<PromoInfo | null>(() => this.posService.promotionInfo());
+  displayedColumns = computed(() =>
+    this.promoInfo() != null
+      ? this.columns
+      : this.columns.filter((name) => name != "discount"),
+  );
 
   readonly isBarcode = input<boolean>(false);
   readonly multiplierClick = output<any>();
 
-  constructor() {
-    effect(() => {
-      this.displayedColumns = this.displayedColumns.filter(
-        (name) => "discount" != name,
-      );
-      this.promoInfo = this.posService.promotionInfo();
-      if (this.promoInfo != null) {
-        this.displayedColumns.splice(4, 0, "discount");
-      }
-    });
-  }
-
   ngOnInit() {
-    this.posService.currentTicket.subscribe(
-      (data) => (this.dataSource.data = data),
-    );
-    this.posService.currentCurrency.subscribe(
-      (data) => (this.currentCurrency = data),
+    this.posService.currentTicket.subscribe((data) => {
+      this.dataSource.data = data;
+      // items may have changed in place, e.g. a quantity
+      this.changeDetectorRef.markForCheck();
+    });
+    this.posService.currentCurrency.subscribe((data) =>
+      this.currentCurrency.set(data),
     );
     this.posService.multiplier.subscribe({
-      next: (multiplier) => (this.multiplier = multiplier),
+      next: (multiplier) => this.multiplier.set(multiplier),
     });
   }
 
@@ -180,7 +178,7 @@ export class TicketComponent implements OnInit {
   }
 
   private getQuantity(): Decimal {
-    return new Decimal(this.multiplier > 0 ? this.multiplier : 1);
+    return new Decimal(this.multiplier() > 0 ? this.multiplier() : 1);
   }
 
   showRemark(remark: string) {
@@ -192,8 +190,9 @@ export class TicketComponent implements OnInit {
   }
 
   getDiscount(index: number): number {
-    if (this.promoInfo != null && this.promoInfo.details.length > index) {
-      return this.promoInfo.details[index].crossUnitDiscount;
+    const promoInfo = this.promoInfo();
+    if (promoInfo != null && promoInfo.details.length > index) {
+      return promoInfo.details[index].crossUnitDiscount;
     }
     return 0;
   }
@@ -201,7 +200,7 @@ export class TicketComponent implements OnInit {
   showPromoInfo(index: number) {
     this.dialog.open(PromoDialogComponent, {
       data: {
-        promoInfo: this.promoInfo,
+        promoInfo: this.promoInfo(),
         selectedDetail: index,
       },
     });

@@ -32,7 +32,7 @@ import { ProductsElementComponent } from "./products-element/products-element.co
   selector: "app-product-grid",
   templateUrl: "./product-grid.component.html",
   styleUrls: ["./product-grid.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatTabGroup,
     MatTab,
@@ -47,11 +47,11 @@ export class ProductGridComponent
 {
   categories = signal<CategoryNode[]>([]);
   selectedIndex = model<number>();
-  currentCurrency: Currency = Currency.PEN;
+  currentCurrency = signal<Currency>(Currency.PEN);
   //size = 'small';
   //size = 'medium' | big;
-  size = "large";
-  showPrices = true;
+  size = signal("large");
+  showPrices = signal(true);
 
   currentCategory = signal<CategoryNode | undefined>(undefined);
   products = signal<Product[]>([]);
@@ -76,14 +76,14 @@ export class ProductGridComponent
     this.workspaceService.currentWorkspace.subscribe({
       next: (workspace) => {
         if (workspace) {
-          this.showPrices = hasFlag(workspace, WorkspaceFlag.gridShowPrice);
-          this.size = workspace.gridSize
-            ? workspace.gridSize.toLowerCase()
-            : "large";
-          if (this.showPrices) {
+          this.showPrices.set(hasFlag(workspace, WorkspaceFlag.gridShowPrice));
+          this.size.set(
+            workspace.gridSize ? workspace.gridSize.toLowerCase() : "large",
+          );
+          if (this.showPrices()) {
             this.subscription$.add(
               this.posService.currentCurrency.subscribe({
-                next: (currency) => (this.currentCurrency = currency),
+                next: (currency) => this.currentCurrency.set(currency),
               }),
             );
           }

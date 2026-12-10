@@ -1,4 +1,4 @@
-import { Directive, OnInit, inject, input } from "@angular/core";
+import { Directive, OnInit, inject, input, signal } from "@angular/core";
 import { MatDialog } from "@angular/material/dialog";
 import { MatSnackBar } from "@angular/material/snack-bar";
 import {
@@ -43,7 +43,7 @@ export abstract class AbstractProductSelector implements OnInit {
 
   showInventory = false;
   scanning = false;
-  _inventory: InventoryEntry[] = [];
+  private _inventory = signal<InventoryEntry[]>([]);
 
   ngOnInit() {
     this.posService.currentTicket.subscribe(
@@ -229,10 +229,10 @@ export abstract class AbstractProductSelector implements OnInit {
   }
 
   get inventory(): InventoryEntry[] {
-    return this._inventory;
+    return this._inventory();
   }
 
   set inventory(inventory: InventoryEntry[]) {
-    this._inventory = inventory;
+    this._inventory.set(inventory);
   }
 }

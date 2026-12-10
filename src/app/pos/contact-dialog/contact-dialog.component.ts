@@ -24,7 +24,7 @@ import { CreateContactDialogComponent } from "@app/contacts/create-contact-dialo
   selector: "app-contact-dialog",
   templateUrl: "./contact-dialog.component.html",
   styleUrls: ["./contact-dialog.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatDialogTitle,
     CdkScrollable,
