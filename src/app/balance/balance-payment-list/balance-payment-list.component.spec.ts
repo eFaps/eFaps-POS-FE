@@ -1,7 +1,11 @@
 import { provideZonelessChangeDetection } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { MatListModule } from "@angular/material/list";
-import { BalanceService, DocumentService } from "@efaps/pos-library";
+import {
+  BalanceService,
+  DocumentService,
+  PosConfigToken,
+} from "@efaps/pos-library";
 import { TranslatePipe } from "@ngx-translate/core";
 import { MockPipe } from "ng-mocks";
 import { Observable } from "rxjs";
@@ -38,6 +42,12 @@ describe("BalancePaymentListComponent", () => {
         provideZonelessChangeDetection(),
         { provide: DocumentService, useClass: DocumentServiceStub },
         { provide: BalanceService, useClass: BalanceServiceStub },
+        {
+          provide: PosConfigToken,
+          useValue: {
+            order: "",
+          },
+        },
       ],
     }).compileComponents();
   });

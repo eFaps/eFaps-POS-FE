@@ -6,7 +6,6 @@ import {
   signal,
 } from "@angular/core";
 import { MatList, MatListItem } from "@angular/material/list";
-import { GUESTS_ACTIVATE } from "@app/util/keys";
 import {
   BalanceSummary,
   CashEntry,
@@ -17,6 +16,8 @@ import {
   PosLibraryModule,
 } from "@efaps/pos-library";
 import { TranslatePipe } from "@ngx-translate/core";
+
+import { GUESTS_ACTIVATE } from "@app/util/keys";
 
 @Component({
   selector: "app-balance-payment-list",
@@ -46,12 +47,10 @@ export class BalancePaymentListComponent {
     this.cashEntries = summary.cashEntries;
     this.guests = summary.guests ? summary.guests : 0;
 
-     this.configService
-          .getSystemConfig<boolean>(GUESTS_ACTIVATE)
-          .subscribe({
-            next: (value) => {
-              this.registerGuests.set(value);
-            },
-          });
+    this.configService.getSystemConfig<boolean>(GUESTS_ACTIVATE).subscribe({
+      next: (value) => {
+        this.registerGuests.set(value);
+      },
+    });
   }
 }
