@@ -28,10 +28,12 @@
           }
         </div>
       </div>
-      <app-document [document]="document"></app-document>
+      <app-document [document]="document()"></app-document>
     </div>
     <div class="button-list">
-      <button mat-fab color="primary" (click)="showDiscount()" class="discount-btn">Desc.</button>
+      <button mat-fab color="primary" (click)="showDiscount()" class="discount-btn">
+        <mat-icon>percent_discount</mat-icon>
+      </button>
       @if (activateNote) {
         <button mat-fab color="primary" (click)="addNote()" class="discount-btn">
           <mat-icon>note</mat-icon>
@@ -58,7 +60,7 @@
     <mat-divider></mat-divider>
     <div class="paymentsRegistered">
       <mat-list dense>
-        @for (payment of payments; track payment) {
+        @for (payment of payments(); track payment) {
           <mat-list-item>
             <span matLine
               >{{

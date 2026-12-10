@@ -5,7 +5,6 @@ import {
   OnInit,
   ViewChild,
   inject,
-  ChangeDetectionStrategy,
   signal,
 } from "@angular/core";
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
@@ -71,7 +70,6 @@ import { PAYABLE_ACTIVATENOTE, PAYMENT_REQUIRE } from "@app/util/keys";
   selector: "app-payment",
   templateUrl: "./payment.component.html",
   styleUrls: ["./payment.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MatRadioGroup,
     ReactiveFormsModule,
@@ -115,7 +113,7 @@ export class PaymentComponent implements OnInit, OnDestroy {
   );
   DocumentType = DocumentType;
   PaymentType = PaymentType;
-  document: Document = {
+  document = signal<Document>({
     id: null,
     oid: null,
     number: null,
@@ -128,8 +126,8 @@ export class PaymentComponent implements OnInit, OnDestroy {
     payableAmount: 0,
     taxes: [],
     discount: null,
-  };
-  payments: Payment[] = [];
+  });
+  payments = signal<Payment[]>([]);
   total = 0;
   change = 0;
   docType: DocumentType = DocumentType.RECEIPT;
@@ -163,22 +161,22 @@ export class PaymentComponent implements OnInit, OnDestroy {
     this.paymentService.updatePayments([]);
     this.subscriptions$.add(
       this.paymentService.currentDocument.subscribe((doc) => {
-        this.document = doc!;
+        this.document.set({ ...doc! });
         this.documentComponent.document.set(doc!);
-        if (this.document) {
-          if (this.document.contactOid) {
-            if ((this.document as any).contact) {
-              this.contact.set((this.document as any).contact);
+        if (this.document()) {
+          if (this.document().contactOid) {
+            if (this.document().contact) {
+              this.contact.set(this.document().contact);
             } else {
               this.contactService
-                .getContact(this.document.contactOid)
+                .getContact(this.document().contactOid!)
                 .subscribe({
                   next: (contact) => this.contact.set(contact),
                 });
             }
           }
-          if (this.document.employeeRelations) {
-            const relations = this.document.employeeRelations.filter(
+          if (this.document().employeeRelations) {
+            const relations = this.document().employeeRelations!.filter(
               (relation) => {
                 return relation.type == EmployeeRelationType.SELLER;
               },
@@ -197,8 +195,8 @@ export class PaymentComponent implements OnInit, OnDestroy {
       }),
     );
     this.subscriptions$.add(
-      this.paymentService.currentPayments.subscribe(
-        (_payments) => (this.payments = _payments),
+      this.paymentService.currentPayments.subscribe((payments) =>
+        this.payments.set(payments),
       ),
     );
     this.subscriptions$.add(
@@ -210,12 +208,12 @@ export class PaymentComponent implements OnInit, OnDestroy {
       this.paymentService.currentTotal.subscribe((_total) => {
         this.total = _total;
         let payableAmount = 0;
-        if (this.document) {
-          payableAmount = this.document.payableAmount
-            ? this.document.payableAmount
-            : this.document.crossTotal;
+        if (this.document()) {
+          payableAmount = this.document().payableAmount
+            ? this.document().payableAmount
+            : this.document().crossTotal;
         }
-        this.change = this.document ? _total - payableAmount : _total;
+        this.change = this.document() ? _total - payableAmount : _total;
       }),
     );
     this.subscriptions$.add(
@@ -300,7 +298,7 @@ export class PaymentComponent implements OnInit, OnDestroy {
     } else if (
       DocumentType.RECEIPT === this.docType &&
       this.contact() == undefined &&
-      this.document.crossTotal > 700
+      this.document().crossTotal > 700
     ) {
       this.snackBar.open(
         this.translateService.instant("PAYMENT.NOCONTACTMSG"),
@@ -345,27 +343,28 @@ export class PaymentComponent implements OnInit, OnDestroy {
   }
 
   private executeCreateDocument() {
+    const payments = this.payments();
     if (this.change !== 0) {
-      this.payments.push({
+      payments.push({
         type: PaymentType.CHANGE,
         amount: this.change,
-        currency: this.document.currency,
-        exchangeRate: this.document.exchangeRate,
+        currency: this.document().currency,
+        exchangeRate: this.document().exchangeRate,
       });
     }
     const payable = {
       id: null,
       oid: null,
       number: null,
-      currency: this.document.currency,
-      exchangeRate: this.document.exchangeRate,
-      items: this.document.items,
+      currency: this.document().currency,
+      exchangeRate: this.document().exchangeRate,
+      items: this.document().items,
       status: DocStatus.OPEN,
-      payments: this.payments,
-      netTotal: this.document.netTotal,
-      crossTotal: this.document.crossTotal,
-      payableAmount: this.document.payableAmount,
-      taxes: this.document.taxes,
+      payments: payments,
+      netTotal: this.document().netTotal,
+      crossTotal: this.document().crossTotal,
+      payableAmount: this.document().payableAmount,
+      taxes: this.document().taxes,
       contactOid: this.contact()
         ? this.contact()!.oid
           ? this.contact()!.oid
@@ -373,7 +372,7 @@ export class PaymentComponent implements OnInit, OnDestroy {
         : null,
       workspaceOid: this.workspaceOid,
       balanceOid: this.balance.oid ? this.balance.oid : this.balance.id,
-      discount: this.document.discount,
+      discount: this.document().discount,
       employeeRelations: this.seller
         ? [{ employeeOid: this.seller.oid, type: EmployeeRelationType.SELLER }]
         : undefined,
@@ -383,17 +382,17 @@ export class PaymentComponent implements OnInit, OnDestroy {
     switch (this.docType) {
       case DocumentType.RECEIPT:
         this.documentService
-          .createReceipt(this.document.id!, payable as Receipt)
+          .createReceipt(this.document().id!, payable as Receipt)
           .subscribe(this.getObserver<Receipt>(DocumentType.RECEIPT));
         break;
       case DocumentType.INVOICE:
         this.documentService
-          .createInvoice(this.document.id!, payable as Invoice)
+          .createInvoice(this.document().id!, payable as Invoice)
           .subscribe(this.getObserver<Invoice>(DocumentType.INVOICE));
         break;
       case DocumentType.TICKET:
         this.documentService
-          .createTicket(this.document.id!, payable as Ticket)
+          .createTicket(this.document().id!, payable as Ticket)
           .subscribe(this.getObserver<Ticket>(DocumentType.TICKET));
         break;
     }
@@ -445,18 +444,19 @@ export class PaymentComponent implements OnInit, OnDestroy {
         currency: this.paymentService.currency,
         print: this.printTicket,
         workspaceOid: this.workspaceOid,
-        order: this.document,
+        order: this.document(),
         job: this.requirePrintJob,
       },
     });
   }
 
-  delPayment(_payment: Payment) {
-    const index: number = this.payments.indexOf(_payment);
+  delPayment(payment: Payment) {
+    const payments = this.payments();
+    const index: number = payments.indexOf(payment);
     if (index !== -1) {
-      this.payments.splice(index, 1);
+      payments.splice(index, 1);
     }
-    this.paymentService.updatePayments(this.payments);
+    this.paymentService.updatePayments(payments);
   }
 
   selectContact(_contact: Contact) {
@@ -471,7 +471,7 @@ export class PaymentComponent implements OnInit, OnDestroy {
     this.dialog.open(PrintDialogComponent, {
       data: this.printService.printPreliminary(
         this.workspaceOid,
-        this.document,
+        this.document(),
       ),
     });
   }
@@ -481,15 +481,16 @@ export class PaymentComponent implements OnInit, OnDestroy {
   }
 
   showDiscount() {
-    if ("discount" in this.document) {
+    // check if the attribute exist,it can be null or undefined
+    if ("discount" in this.document()) {
       this.dialog
         .open(DiscountComponent, {
-          data: this.document,
+          data: this.document(),
         })
         .afterClosed()
         .subscribe({
           next: () => {
-            this.paymentService.calculateTotals(this.payments);
+            this.paymentService.calculateTotals(this.payments());
           },
         });
     }

@@ -1,55 +1,60 @@
-<div class="container">
-  <div class="type-wrapper">
-    @for (discount of percentDiscounts; track discount) {
-      <button mat-raised-button (click)="applyDiscount(discount)">
-        {{ discount.label ? discount.label : discount.value + " %" }}
-      </button>
-    }
-  </div>
-  <div class="type-wrapper">
-    @for (discount of amountDiscounts; track discount) {
-      <button mat-raised-button (click)="applyDiscount(discount)">
-        {{
-          discount.label ? discount.label : (discount.value | posCurrency: paymentService.currency!)
-        }}
-      </button>
-    }
-  </div>
-  <div class="type-wrapper">
-    @if (manualPercent) {
-      <form [formGroup]="percentForm">
-        <mat-form-field>
-          <input
-            matInput
-            i18n-placeholder="@@percentage"
-            placeholder="Percentage"
-            type="text"
-            formControlName="percent" />
-          <span matPrefix></span>
-        </mat-form-field>
-        <button mat-raised-button (click)="applyPercentAmount()">%</button>
-      </form>
-    }
-  </div>
-  <div class="type-wrapper">
-    @if (manualAmount) {
-      <form [formGroup]="amountForm">
-        <mat-form-field>
-          <input
-            matInput
-            i18n-placeholder="@@amount"
-            placeholder="Amount"
-            type="text"
-            formControlName="amount" />
-          <span matPrefix>{{ currency }}&nbsp;</span>
-        </mat-form-field>
-        <button mat-raised-button (click)="applyManualAmount()">
-          {{ currency }}
+<h2 mat-dialog-title>Descuentos</h2>
+<mat-dialog-content>
+  <div class="container">
+    <div class="type-wrapper">
+      @for (discount of percentDiscounts; track discount) {
+        <button mat-raised-button (click)="applyDiscount(discount)">
+          {{ discount.label ? discount.label : discount.value + " %" }}
         </button>
-      </form>
-    }
+      }
+    </div>
+    <div class="type-wrapper">
+      @for (discount of amountDiscounts; track discount) {
+        <button mat-raised-button (click)="applyDiscount(discount)">
+          {{
+            discount.label
+              ? discount.label
+              : (discount.value | posCurrency: paymentService.currency!)
+          }}
+        </button>
+      }
+    </div>
+    <div class="type-wrapper">
+      @if (manualPercent) {
+        <form [formGroup]="percentForm">
+          <mat-form-field>
+            <input
+              matInput
+              i18n-placeholder="@@percentage"
+              placeholder="Percentage"
+              type="text"
+              formControlName="percent" />
+            <span matPrefix></span>
+          </mat-form-field>
+          <button mat-raised-button (click)="applyPercentAmount()">%</button>
+        </form>
+      }
+    </div>
+    <div class="type-wrapper">
+      @if (manualAmount) {
+        <form [formGroup]="amountForm">
+          <mat-form-field>
+            <input
+              matInput
+              i18n-placeholder="@@amount"
+              placeholder="Amount"
+              type="text"
+              formControlName="amount" />
+            <span matPrefix>{{ currency }}&nbsp;</span>
+          </mat-form-field>
+          <button mat-raised-button (click)="applyManualAmount()">
+            {{ currency }}
+          </button>
+        </form>
+      }
+    </div>
   </div>
-  <div class="type-wrapper">
-    <button mat-raised-button (click)="applyDiscount(null)">Limpiar</button>
-  </div>
-</div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-raised-button (click)="applyDiscount(null)">Limpiar</button>
+</mat-dialog-actions>
