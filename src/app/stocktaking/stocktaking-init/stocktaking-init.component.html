@@ -2,7 +2,7 @@
   <mat-form-field appearance="fill">
     <mat-label>Selecionar Almacen</mat-label>
     <mat-select formControlName="warehouse">
-      @for (warehouse of warehouses; track warehouse) {
+      @for (warehouse of warehouses(); track warehouse) {
         <mat-option [value]="warehouse">
           {{ warehouse.name }}
         </mat-option>

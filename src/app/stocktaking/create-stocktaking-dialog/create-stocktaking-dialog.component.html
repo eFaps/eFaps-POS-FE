@@ -3,7 +3,7 @@
   <form [formGroup]="stocktakingForm">
     <mat-form-field>
       <mat-select formControlName="warehouse">
-        @for (warehouse of warehouses; track warehouse) {
+        @for (warehouse of warehouses(); track warehouse) {
           <mat-option [value]="warehouse">
             {{ warehouse.name }}
           </mat-option>
