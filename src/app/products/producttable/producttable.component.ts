@@ -39,7 +39,7 @@ import { KeyboardDirective } from "@app/services/keyboard.directive";
   selector: "app-producttable",
   templateUrl: "./producttable.component.html",
   styleUrls: ["./producttable.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     KeyboardDirective,
     ReactiveFormsModule,

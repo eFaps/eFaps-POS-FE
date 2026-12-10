@@ -45,7 +45,7 @@ import { DateTime } from "luxon";
     MatButton,
     MatDialogClose,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     provideLuxonDateAdapter({
       parse: {

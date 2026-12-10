@@ -3,6 +3,7 @@ import {
   OnDestroy,
   OnInit,
   inject,
+  signal,
   ChangeDetectionStrategy,
 } from "@angular/core";
 import { SpotConfig, WorkspaceService } from "@efaps/pos-library";
@@ -15,13 +16,13 @@ import { ExtendedSpotPickerComponent } from "../extended-spot-picker/extended-sp
   selector: "app-spots",
   templateUrl: "./spots.component.html",
   styleUrls: ["./spots.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [BaseSpotPickerComponent, ExtendedSpotPickerComponent],
 })
 export class SpotsComponent implements OnInit, OnDestroy {
   private workspaceService = inject(WorkspaceService);
 
-  spotConfig = SpotConfig.NONE;
+  spotConfig = signal(SpotConfig.NONE);
   private subscription$ = new Subscription();
 
   ngOnInit() {
@@ -29,9 +30,9 @@ export class SpotsComponent implements OnInit, OnDestroy {
       this.workspaceService.currentWorkspace.subscribe({
         next: (workspace) => {
           if (workspace && workspace.spotConfig) {
-            this.spotConfig = workspace.spotConfig;
+            this.spotConfig.set(workspace.spotConfig);
           } else {
-            this.spotConfig = SpotConfig.NONE;
+            this.spotConfig.set(SpotConfig.NONE);
           }
         },
       }),
@@ -43,10 +44,10 @@ export class SpotsComponent implements OnInit, OnDestroy {
   }
 
   isBasic() {
-    return this.spotConfig == SpotConfig.BASIC;
+    return this.spotConfig() == SpotConfig.BASIC;
   }
 
   isExtended() {
-    return this.spotConfig == SpotConfig.EXTENDED;
+    return this.spotConfig() == SpotConfig.EXTENDED;
   }
 }

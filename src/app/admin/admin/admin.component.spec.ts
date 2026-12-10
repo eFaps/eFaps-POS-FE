@@ -259,15 +259,15 @@ describe("AdminComponent", () => {
   describe("sales report", () => {
     it("should be inactive if the workspace has no sales report print command", () => {
       setup({ workspace: workspaceWith(["TICKET"]) });
-      expect(component.salesReportActive).toBe(false);
+      expect(component.salesReportActive()).toBe(false);
       expect(button("Reporte de Venta")).toBeUndefined();
     });
 
     it("should become inactive when the workspace is removed", () => {
       setup({ workspace: workspaceWith(["SALESREPORT"]) });
-      expect(component.salesReportActive).toBe(true);
+      expect(component.salesReportActive()).toBe(true);
       workspace$.next(undefined);
-      expect(component.salesReportActive).toBe(false);
+      expect(component.salesReportActive()).toBe(false);
     });
 
     it("should print the sales report for the selected date", () => {

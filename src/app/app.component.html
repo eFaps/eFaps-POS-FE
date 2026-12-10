@@ -9,14 +9,15 @@
     }
     <div>
       <span class="workspace"
-        >{{ userInfo?.firstName }} {{ userInfo?.surName }} {{ userInfo && company ? " - " : "" }}
-        {{ workspace }} {{ workspace && company ? " - " : "" }} {{ company }}</span
+        >{{ userInfo()?.firstName }} {{ userInfo()?.surName }}
+        {{ userInfo() && company() ? " - " : "" }} {{ workspace() }}
+        {{ workspace() && company() ? " - " : "" }} {{ company() }}</span
       >
       <app-theme-picker></app-theme-picker>
     </div>
   </mat-toolbar>
   <mat-sidenav-container class="pos-sidenav">
-    <mat-sidenav #sidenav [mode]="screenWidth > 840 ? 'side' : 'over'">
+    <mat-sidenav #sidenav [mode]="screenWidth() > 840 ? 'side' : 'over'">
       <mat-list>
         @if (hasPermission(Permission.ORDER)) {
           <mat-list-item>
@@ -54,7 +55,7 @@
             </button>
           </mat-list-item>
         }
-        @if (spots) {
+        @if (spots()) {
           <mat-list-item>
             <button
               mat-icon-button
@@ -66,7 +67,7 @@
             </button>
           </mat-list-item>
         }
-        @if (inventory) {
+        @if (inventory()) {
           <mat-list-item>
             <button
               mat-icon-button
@@ -90,7 +91,7 @@
             </button>
           </mat-list-item>
         }
-        @if (isLoggedIn() && allowPayment) {
+        @if (isLoggedIn() && allowPayment()) {
           <mat-list-item>
             <button
               mat-icon-button
@@ -126,7 +127,7 @@
             </button>
           </mat-list-item>
         }
-        @if (isLoggedIn() && showRemote && hasPermission(Permission.CREDITNOTE)) {
+        @if (isLoggedIn() && showRemote() && hasPermission(Permission.CREDITNOTE)) {
           <mat-list-item>
             <button
               mat-icon-button

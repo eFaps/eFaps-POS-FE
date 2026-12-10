@@ -22,7 +22,7 @@ import { Subscription } from "rxjs";
   selector: "app-spot-dialog",
   templateUrl: "./spot-dialog.component.html",
   styleUrls: ["./spot-dialog.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatDialogTitle,
     CdkScrollable,

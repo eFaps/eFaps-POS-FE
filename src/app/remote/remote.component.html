@@ -14,7 +14,7 @@
         [disabled]="documentForm.invalid">
         Buscar
       </button>
-      @for (payable of payables; track payable) {
+      @for (payable of payables(); track payable) {
         <mat-card appearance="outlined" class="document-card">
           <mat-card-header>
             <mat-card-title> {{ payable.number }}</mat-card-title>
