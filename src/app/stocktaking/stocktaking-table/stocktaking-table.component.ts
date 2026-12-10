@@ -39,7 +39,7 @@ import { CreateStocktakingDialogComponent } from "../create-stocktaking-dialog/c
   selector: "app-stocktaking-table",
   templateUrl: "./stocktaking-table.component.html",
   styleUrls: ["./stocktaking-table.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatButton,
     MatTable,

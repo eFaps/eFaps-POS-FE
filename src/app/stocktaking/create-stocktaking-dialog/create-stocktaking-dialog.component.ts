@@ -3,6 +3,7 @@ import {
   Component,
   OnInit,
   inject,
+  signal,
   ChangeDetectionStrategy,
 } from "@angular/core";
 import {
@@ -32,7 +33,7 @@ import {
   selector: "app-create-stocktaking-dialog",
   templateUrl: "./create-stocktaking-dialog.component.html",
   styleUrls: ["./create-stocktaking-dialog.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatDialogTitle,
     CdkScrollable,
@@ -53,7 +54,7 @@ export class CreateStocktakingDialogComponent implements OnInit {
   private stocktakingService = inject(StocktakingService);
 
   stocktakingForm: FormGroup;
-  warehouses: Warehouse[] = [];
+  warehouses = signal<Warehouse[]>([]);
 
   constructor() {
     const fb = inject(FormBuilder);
@@ -65,7 +66,7 @@ export class CreateStocktakingDialogComponent implements OnInit {
 
   ngOnInit(): void {
     this.inventoryService.getWarehouses().subscribe({
-      next: (warehouses) => (this.warehouses = warehouses),
+      next: (warehouses) => this.warehouses.set(warehouses),
     });
   }
 

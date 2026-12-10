@@ -39,7 +39,7 @@ import { ConfirmDialogComponent } from "@shared/confirm-dialog/confirm-dialog.co
   selector: "app-stocktaking-entry-table",
   templateUrl: "./stocktaking-entry-table.component.html",
   styleUrls: ["./stocktaking-entry-table.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatTable,
     MatSort,

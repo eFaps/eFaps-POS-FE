@@ -2,6 +2,7 @@ import {
   Component,
   OnInit,
   inject,
+  signal,
   ChangeDetectionStrategy,
 } from "@angular/core";
 import {
@@ -27,7 +28,7 @@ import { forkJoin } from "rxjs";
   selector: "app-stocktaking-init",
   templateUrl: "./stocktaking-init.component.html",
   styleUrls: ["./stocktaking-init.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     MatFormField,
@@ -44,7 +45,7 @@ export class StocktakingInitComponent implements OnInit {
   private stocktakingService = inject(StocktakingService);
 
   initForm: FormGroup;
-  warehouses: Warehouse[] = [];
+  warehouses = signal<Warehouse[]>([]);
   constructor() {
     const fb = inject(FormBuilder);
 
@@ -63,13 +64,15 @@ export class StocktakingInitComponent implements OnInit {
         const stocktakings = responses[0];
         const warehouses = responses[1];
 
-        this.warehouses = warehouses.filter((warehouse) => {
-          return (
-            stocktakings.findIndex((stocktaking) => {
-              return stocktaking.warehouseOid == warehouse.oid;
-            }) > -1
-          );
-        });
+        this.warehouses.set(
+          warehouses.filter((warehouse) => {
+            return (
+              stocktakings.findIndex((stocktaking) => {
+                return stocktaking.warehouseOid == warehouse.oid;
+              }) > -1
+            );
+          }),
+        );
       },
     });
   }

@@ -15,7 +15,7 @@ import { Stocktaking, StocktakingService } from "@efaps/pos-library";
   selector: "app-close-stocktaking-dialog",
   templateUrl: "./close-stocktaking-dialog.component.html",
   styleUrls: ["./close-stocktaking-dialog.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatDialogTitle,
     CdkScrollable,
