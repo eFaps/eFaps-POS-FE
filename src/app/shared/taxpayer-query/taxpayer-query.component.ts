@@ -23,7 +23,7 @@ import { TaxpayerResultComponent } from "../taxpayer-result/taxpayer-result.comp
   selector: "app-taxpayer-query",
   templateUrl: "./taxpayer-query.component.html",
   styleUrls: ["./taxpayer-query.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     MatFormField,

@@ -20,7 +20,7 @@ import { DNI, EnquiryService } from "@efaps/pos-library";
   selector: "app-dniquery",
   templateUrl: "./dniquery.component.html",
   styleUrl: "./dniquery.component.scss",
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, MatFormField, MatInput, MatButton],
 })
 export class DNIQueryComponent {

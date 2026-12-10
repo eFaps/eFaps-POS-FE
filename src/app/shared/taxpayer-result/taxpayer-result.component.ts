@@ -4,6 +4,7 @@ import {
   OnInit,
   ViewChild,
   inject,
+  signal,
   ChangeDetectionStrategy,
 } from "@angular/core";
 import { MatButton } from "@angular/material/button";
@@ -30,7 +31,7 @@ import { EnquiryService, Page, RUC } from "@efaps/pos-library";
   selector: "app-taxpayer-result",
   templateUrl: "./taxpayer-result.component.html",
   styleUrls: ["./taxpayer-result.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatProgressSpinner,
     MatTable,
@@ -55,24 +56,24 @@ export class TaxpayerResultComponent implements OnInit, AfterViewInit {
   private data = inject(MAT_DIALOG_DATA);
   private enquiryService = inject(EnquiryService);
 
-  isLoadingResults = false;
+  isLoadingResults = signal(false);
   displayedColumns = ["id", "name", "warnings", "cmd"];
-  dataSource: RUC[] = [];
+  dataSource = signal<RUC[]>([]);
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   result!: Page<RUC>;
 
   ngOnInit(): void {
-    this.isLoadingResults = true;
+    this.isLoadingResults.set(true);
     this.enquiryService
       .findRUCs(this.getTerm(), { page: 0, size: 5 })
       .subscribe({
         next: (result) => {
           this.result = result;
-          this.dataSource = result.content;
+          this.dataSource.set(result.content);
           if (this.paginator) {
             this.paginator.length = result.totalElements;
           }
-          this.isLoadingResults = false;
+          this.isLoadingResults.set(false);
         },
       });
   }
@@ -80,7 +81,7 @@ export class TaxpayerResultComponent implements OnInit, AfterViewInit {
   ngAfterViewInit(): void {
     this.paginator.page.subscribe({
       next: (pageEvent: { pageIndex: any; pageSize: any }) => {
-        this.isLoadingResults = true;
+        this.isLoadingResults.set(true);
         this.enquiryService
           .findRUCs(this.getTerm(), {
             page: pageEvent.pageIndex,
@@ -89,9 +90,9 @@ export class TaxpayerResultComponent implements OnInit, AfterViewInit {
           .subscribe({
             next: (result) => {
               this.result = result;
-              this.dataSource = result.content;
+              this.dataSource.set(result.content);
               this.paginator.length = result.totalElements;
-              this.isLoadingResults = false;
+              this.isLoadingResults.set(false);
             },
           });
       },

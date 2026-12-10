@@ -3,6 +3,7 @@ import {
   Component,
   OnInit,
   inject,
+  signal,
   ChangeDetectionStrategy,
 } from "@angular/core";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
@@ -23,7 +24,7 @@ import { Employee, EmployeeService } from "@efaps/pos-library";
   selector: "app-employee-dialog",
   templateUrl: "./employee-dialog.component.html",
   styleUrls: ["./employee-dialog.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatDialogTitle,
     CdkScrollable,
@@ -43,7 +44,7 @@ export class EmployeeDialogComponent implements OnInit {
   data = inject<EmployeeDialogData>(MAT_DIALOG_DATA);
 
   title = "";
-  employees: Employee[] = [];
+  employees = signal<Employee[]>([]);
   employeeCtrl: FormControl<Employee | null>;
   selectedEmployee: Employee | undefined;
 
@@ -59,7 +60,7 @@ export class EmployeeDialogComponent implements OnInit {
 
   ngOnInit(): void {
     this.employeeService.getEmployees().subscribe({
-      next: (employees) => (this.employees = employees),
+      next: (employees) => this.employees.set(employees),
     });
   }
 

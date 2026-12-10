@@ -73,7 +73,7 @@
         <ng-container matColumnDef="relationDetail">
           <mat-cell
             *matCellDef="let item"
-            [attr.colspan]="displayedColumns.length"
+            [attr.colspan]="displayedColumns().length"
             class="relation-detail">
             @for (relation of item.product.relations; track relation) {
               @if (relation.type == "SALESBOM") {
@@ -90,9 +90,9 @@
             </button>
           </mat-cell>
         </ng-container>
-        <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+        <mat-header-row *matHeaderRowDef="displayedColumns()"></mat-header-row>
         <mat-row
-          *matRowDef="let row; columns: displayedColumns"
+          *matRowDef="let row; columns: displayedColumns()"
           [class.invalid-row]="isInvalid(row)"></mat-row>
         <mat-row
           *matRowDef="let row; columns: ['relationDetail']"
@@ -126,7 +126,7 @@
         @if (hasEmployeeRelations()) {
           <div>Empleados:</div>
           <mat-list dense>
-            @for (relation of employeeRelations; track relation) {
+            @for (relation of employeeRelations(); track relation) {
               <mat-list-item>
                 <p matLine>
                   <span class="employeeRealtionType">{{ relation.type }}: </span>
@@ -151,7 +151,7 @@
           </div>
         }
       </div>
-      @if (permitPrint() && hasCopyPrintCmd) {
+      @if (permitPrint() && hasCopyPrintCmd()) {
         <div class="print-container">
           @if (true) {
             <button matIconButton (click)="printCopy()">
@@ -176,7 +176,7 @@
               </div>
             </mat-list-item>
           }
-          @if (promoInfo != null) {
+          @if (promoInfo(); as promoInfo) {
             <mat-list-item class="amount">
               <div matLine class="totalDiscount">
                 <button mat-button (click)="showPromoInfo()">

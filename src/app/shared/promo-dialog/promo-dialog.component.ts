@@ -1,4 +1,9 @@
-import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
+import {
+  Component,
+  inject,
+  signal,
+  ChangeDetectionStrategy,
+} from "@angular/core";
 import {
   MAT_DIALOG_DATA,
   MatDialogModule,
@@ -11,7 +16,7 @@ import { PromoInfo, Promotion, PromotionService } from "@efaps/pos-library";
   selector: "app-promo-dialog",
   imports: [MatDialogModule, MatListModule],
   templateUrl: "./promo-dialog.component.html",
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "./promo-dialog.component.scss",
 })
 export class PromoDialogComponent {
@@ -24,8 +29,8 @@ export class PromoDialogComponent {
 
   promoInfo: PromoInfo;
   selectedDetail: number | undefined;
-  detailPromotions: Promotion[] = [];
-  docPromotions: Promotion[] = [];
+  detailPromotions = signal<Promotion[]>([]);
+  docPromotions = signal<Promotion[]>([]);
 
   constructor() {
     const data = this.data;
@@ -44,27 +49,29 @@ export class PromoDialogComponent {
         this.promoInfo.details[this.selectedDetail].promotionOid;
       this.promotionService.getPromotion(promotionOid).subscribe({
         next: (promotion) => {
-          this.detailPromotions.push(promotion);
+          this.detailPromotions.update((current) => [...current, promotion]);
         },
       });
     } else {
       this.promoInfo.promotionOids.forEach((oid) => {
         this.promotionService.getPromotion(oid).subscribe({
           next: (promotion) => {
-            this.docPromotions.push(promotion);
+            this.docPromotions.update((current) => [...current, promotion]);
           },
         });
       });
       this.promoInfo.details.forEach((detail) => {
         this.promotionService.getPromotion(detail.promotionOid).subscribe({
           next: (promotion) => {
-            this.detailPromotions.push(promotion);
+            this.detailPromotions.update((current) => [...current, promotion]);
           },
         });
       });
     }
   }
   get title(): string {
-    return this.detailPromotions.map((promo) => promo.name).join(",");
+    return this.detailPromotions()
+      .map((promo) => promo.name)
+      .join(",");
   }
 }

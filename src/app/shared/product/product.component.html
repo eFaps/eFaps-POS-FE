@@ -22,11 +22,11 @@
         </p>
         <p>
           <span class="property">Precio Neto:</span>
-          <span> {{ product().netPrice | posCurrency: currentCurrency }}</span>
+          <span> {{ product().netPrice | posCurrency: currentCurrency() }}</span>
         </p>
         <p>
           <span class="property">Precio Bruto:</span>
-          <span>{{ product().crossPrice | posCurrency: currentCurrency }}</span>
+          <span>{{ product().crossPrice | posCurrency: currentCurrency() }}</span>
         </p>
         <p>
           <span class="property">Categories:</span>

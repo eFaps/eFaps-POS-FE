@@ -17,7 +17,7 @@ import { KeyboardService } from "@app/services/keyboard.service";
   imports: [],
   templateUrl: "./keyboard.component.html",
   styleUrl: "./keyboard.component.scss",
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
 })
 export class KeyboardComponent implements AfterViewInit {

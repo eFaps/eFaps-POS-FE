@@ -2,6 +2,7 @@ import {
   Component,
   Input,
   inject,
+  signal,
   ChangeDetectionStrategy,
 } from "@angular/core";
 import { Product, ProductRelation, ProductService } from "@efaps/pos-library";
@@ -9,14 +10,14 @@ import { Product, ProductRelation, ProductService } from "@efaps/pos-library";
 @Component({
   selector: "app-part-list-relation",
   templateUrl: "./part-list-relation.component.html",
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ["./part-list-relation.component.scss"],
 })
 export class PartListRelationComponent {
   private productService = inject(ProductService);
 
   _productRelation!: ProductRelation;
-  product: Product | undefined;
+  product = signal<Product | undefined>(undefined);
 
   @Input()
   set productRelation(productRelation: ProductRelation) {
@@ -32,7 +33,7 @@ export class PartListRelationComponent {
     this.productService
       .getProduct(productRelation.productOid)
       .subscribe((product) => {
-        this.product = product;
+        this.product.set(product);
       });
   }
 }
