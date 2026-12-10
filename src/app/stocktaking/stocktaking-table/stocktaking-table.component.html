@@ -33,7 +33,7 @@
       <button (click)="show(element)" mat-stroked-button>
         <mat-icon class="posIcon-36">list</mat-icon>
       </button>
-      <button (click)="close(element)" mat-stroked-button [disabled]="element.status != 'OPEN'">
+      <button (click)="close(element)" mat-stroked-button [disabled]="element.status !== 'OPEN'">
         <mat-icon class="posIcon-36">close</mat-icon>
       </button>
     </mat-cell>

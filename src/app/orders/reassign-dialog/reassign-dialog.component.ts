@@ -6,7 +6,6 @@ import {
   ViewChild,
   inject,
   signal,
-  ChangeDetectionStrategy,
   effect,
 } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
