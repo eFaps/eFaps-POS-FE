@@ -25,7 +25,7 @@ import { DocItem, Order, PosLibraryModule } from "@efaps/pos-library";
   selector: "app-reassign-item",
   templateUrl: "./reassign-item.component.html",
   styleUrls: ["./reassign-item.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatTable,
     MatColumnDef,

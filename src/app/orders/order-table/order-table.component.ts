@@ -61,7 +61,7 @@ import { SplitOrderDialogComponent } from "../split-order-dialog/split-order-dia
   selector: "app-order-table",
   templateUrl: "./order-table.component.html",
   styleUrls: ["./order-table.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     MatFormField,
@@ -341,7 +341,10 @@ export class OrderTableComponent implements OnInit, OnDestroy {
       }
       if (row.contactOid) {
         this.contactService.getContact(row.contactOid).subscribe({
-          next: (contact) => (row.contactLabel = contact.name),
+          next: (contact) => {
+            row.contactLabel = contact.name;
+            this.changeDetectorRefs.markForCheck();
+          },
         });
       } else {
         row.contactLabel = row.shoutout;
