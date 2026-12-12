@@ -10,6 +10,7 @@ interface SetupOptions {
   showTopClear?: boolean;
   showBottomClear?: boolean;
   showDoubleZero?: boolean;
+  allowedKeys?: string[];
 }
 
 describe("KeypadComponent", () => {
@@ -41,7 +42,7 @@ describe("KeypadComponent", () => {
       fixture.componentRef.setInput(name, value);
     }
     emitted = [];
-    component.number.subscribe((value) => emitted.push(value));
+    component.key.subscribe((value: string) => emitted.push(value));
     fixture.detectChanges();
   }
 
@@ -98,6 +99,7 @@ describe("KeypadComponent", () => {
       document.dispatchEvent(event);
       expect(keypadService.handleKeyboardEvent).toHaveBeenCalledExactlyOnceWith(
         event,
+        [],
       );
     });
 
@@ -133,6 +135,16 @@ describe("KeypadComponent", () => {
       setup({ showDoubleZero: false });
       expect(button("00")).toBeUndefined();
       expect(buttons().length).toBe(11);
+    });
+
+    it("should pass the allowed keys to the keypad service", () => {
+      setup({ allowedKeys: ["Backspace"] });
+      const event = new KeyboardEvent("keydown", { key: "Backspace" });
+      document.dispatchEvent(event);
+      expect(keypadService.handleKeyboardEvent).toHaveBeenCalledExactlyOnceWith(
+        event,
+        ["Backspace"],
+      );
     });
 
     it("should update when the inputs change", () => {
