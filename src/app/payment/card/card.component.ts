@@ -42,15 +42,20 @@ export class CardComponent extends PaymentForm {
   private workspaceService = inject(WorkspaceService);
   private fb = inject(FormBuilder);
 
-  public paymentForm?: FormGroup;
+  public paymentForm: FormGroup;
   
   cards = signal<Card[]>([]);
 
-  override ngOnInit() {
-    super.ngOnInit();
+  constructor() {
+    super()
     this.paymentForm = this.fb.group({
       card: [],
     });
+  }
+
+  override ngOnInit() {
+    super.ngOnInit();
+    
     this.workspaceService.currentWorkspace.subscribe((workspace) => {
       if (workspace) {
         this.cards.set(workspace.cards);

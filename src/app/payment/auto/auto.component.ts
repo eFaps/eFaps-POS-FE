@@ -21,6 +21,8 @@ import {
 
 import { KeypadComponent } from "../../shared/keypad/keypad.component";
 import { PaymentForm } from "../payment-form";
+import { FormBuilder, FormGroup, ReactiveFormsModule } from "@angular/forms";
+import { AmountComponent } from "@app/payment/amount/amount.component";
 
 @Component({
   selector: "app-auto",
@@ -29,6 +31,7 @@ import { PaymentForm } from "../payment-form";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatFormField,
+    ReactiveFormsModule,
     MatInput,
     MatPrefix,
     MatButton,
@@ -36,11 +39,13 @@ import { PaymentForm } from "../payment-form";
     MatRadioGroup,
     MatRadioButton,
     MatProgressSpinner,
+    AmountComponent
   ],
 })
 export class AutoComponent extends PaymentForm {
   private collectService = inject(CollectService);
   private msgService = inject(MsgService);
+  private fb = inject(FormBuilder);
 
   collecting = signal(false);
   collectors = signal<Collector[]>([]);
@@ -49,13 +54,23 @@ export class AutoComponent extends PaymentForm {
   buttonTimeout = signal(false);
   paymentType = PaymentType.ELECTRONIC;
 
+
+  public paymentForm: FormGroup;
+
+  constructor() {
+    super()
+    this.paymentForm = this.fb.group({
+      card: [],
+    });
+  }
+
   override ngOnInit() {
     super.ngOnInit();
     this.subscription$.add(
       this.collectService.getCollectors().subscribe({
         next: (collectors) => {
           this.collectors.set(collectors);
-         // this.paymentForm.patchValue({ collectorFrmCtrl: collectors[0] });
+          // this.paymentForm.patchValue({ collectorFrmCtrl: collectors[0] });
         },
       }),
     );
