@@ -10,7 +10,8 @@
       [showTopClear]="false"
       [showBottomClear]="true"
       [showDoubleZero]="false"
-      (number)="setQuantity($event)"></app-keypad>
+      [allowedKeys]="['Backspace']"
+      (key)="setQuantity($event)"></app-keypad>
   </div>
 </mat-dialog-content>
 <mat-dialog-actions>

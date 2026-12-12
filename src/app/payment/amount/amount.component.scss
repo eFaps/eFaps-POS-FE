@@ -1,0 +1,27 @@
+ .content {
+     padding: 6px;
+     display: flex;
+
+     .amount {
+         font-size: x-large;
+         font-weight: bold;
+         transform: translateY(29px);
+     }
+
+     button {
+         margin-left: auto;
+     }
+ }
+
+ .mat-mdc-outlined-button {
+  font-size: 22px;
+  border-radius: 8px;
+  max-width: 62px;
+  padding: 0;
+
+  .mat-icon {
+    font-size: unset;
+    height: unset;
+    left: 6px;
+  }
+}

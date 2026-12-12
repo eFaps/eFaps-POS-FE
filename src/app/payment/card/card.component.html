@@ -1,38 +1,19 @@
 <div class="wrapper">
   <div class="content">
-    <div class="payment-form-wrapper">
-      <form class="payment-form" [formGroup]="paymentForm">
-        <mat-form-field>
-          <input
-            matInput
-            placeholder="Monto"
-            type="text"
-            formControlName="amount"
-            class="right-align" />
-          <span matPrefix>{{ currency }}&nbsp;</span>
-        </mat-form-field>
-        <button type="button" mat-stroked-button (click)="setChange()">{{ "<<" }}</button>
-      </form>
-      <app-keypad (number)="setNumber($event)"></app-keypad>
-    </div>
+    <app-amount [currency]="currency" [amount]="quantityDisplay()" (key)="setNumber($event)" (setChange)="setChange()"></app-amount>
     <div>
       <form class="payment-form" [formGroup]="paymentForm">
         <mat-radio-group class="card-radio-group" formControlName="card">
           @for (card of cards(); track card; let idx = $index) {
-            <mat-radio-button class="card-radio-button" [value]="card">
-              {{ card.label }}
-            </mat-radio-button>
+          <mat-radio-button class="card-radio-button" [value]="card">
+            {{ card.label }}
+          </mat-radio-button>
           }
         </mat-radio-group>
       </form>
     </div>
   </div>
-  <button
-    type="submit"
-    class="btn btn-success"
-    mat-raised-button
-    color="primary"
-    (click)="addPayment()">
+  <button type="submit" class="btn btn-success" mat-raised-button color="primary" (click)="addPayment()">
     Agregar Pago
   </button>
 </div>

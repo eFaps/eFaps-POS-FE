@@ -35,7 +35,7 @@
   </form>
 </div>
 <div class="selection">
-  <app-keypad [showTopClear]="false" (number)="setQuantity($event)"></app-keypad>
+  <app-keypad [showTopClear]="false" (key)="setQuantity($event)"></app-keypad>
   <div class="confirmation">
     <div class="quantity">{{ quantity }}</div>
     <div class="confirmation-btn">

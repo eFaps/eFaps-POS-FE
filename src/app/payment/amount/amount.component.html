@@ -1,0 +1,10 @@
+<div class="wrapper">
+    <div class="content">
+        <div class="amount">
+            <span>{{ currency() }}</span>
+            <span>{{ amount() }}</span>
+        </div>
+        <button type="button" mat-stroked-button (click)="onSetChange()">{{ "<<" }}</button>
+    </div>
+    <app-keypad [allowedKeys]="['Backspace']" (key)="onKey($event)"></app-keypad>
+</div>

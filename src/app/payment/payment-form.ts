@@ -1,5 +1,4 @@
-import { Directive, inject, Input, OnDestroy, OnInit } from "@angular/core";
-import { FormGroup, UntypedFormBuilder, Validators } from "@angular/forms";
+import { Directive, inject, Input, OnDestroy, OnInit, signal } from "@angular/core";
 import {
   Document,
   Payment,
@@ -12,20 +11,17 @@ import { Subscription } from "rxjs";
 export abstract class PaymentForm implements OnInit, OnDestroy {
   protected paymentService = inject(PaymentService);
   protected utilsService = inject(UtilsService);
-  protected fb = inject(UntypedFormBuilder);
 
-  public paymentForm: FormGroup;
   protected payments: Payment[] = [];
   @Input() protected change = 0;
   public currency: string;
   protected subscription$ = new Subscription();
   protected document!: Document;
 
+  quantityDisplay = signal<string>("0.00");
+
   constructor() {
     this.currency = this.utilsService.getCurrencySymbol("PEN");
-    this.paymentForm = this.fb.group({
-      amount: ["0.00", Validators.min(0)],
-    });
   }
 
   ngOnInit() {
@@ -56,14 +52,23 @@ export abstract class PaymentForm implements OnInit, OnDestroy {
     this.subscription$.unsubscribe();
   }
 
-  setNumber(_number: string) {
+  setNumber(number: string) {
     let amount: string;
-    switch (_number) {
+    switch (number) {
       case "clear":
         amount = "0";
         break;
+      case "Backspace": {
+        const current = this.quantityDisplay()
+        if (current.length > 1) {
+          amount = current.slice(0, -1)
+        } else {
+          amount = current
+        }
+      }
+        break;
       default:
-        amount = "" + this.paymentForm.value.amount + _number;
+        amount = "" + this.quantityDisplay() + number;
         break;
     }
     amount = amount.replace(/\./g, "").replace(/,/g, "").replace(/^0+/, "");
@@ -80,25 +85,24 @@ export abstract class PaymentForm implements OnInit, OnDestroy {
 
     const amountNum = this.utilsService.parse(amount);
     const amountStr = this.utilsService.toString(amountNum);
-    this.paymentForm.patchValue({ amount: amountStr });
+    this.quantityDisplay.set(amountStr)
   }
 
   setChange() {
     if (this.change < 0) {
       const amountStr = this.utilsService.toString(-this.change);
-      this.paymentForm.patchValue({ amount: amountStr });
+      this.quantityDisplay.set(amountStr)
     }
   }
 
   addPayment() {
-    const amount = this.utilsService.parse(this.paymentForm.value.amount);
+    const amount = this.utilsService.parse(this.quantityDisplay());
     if (amount > 0) {
       const payment = this.getPayment();
       payment.amount = amount;
       this.payments.push(payment);
       this.paymentService.updatePayments(this.payments);
-      this.paymentForm.patchValue({ amount: 0 });
-      this.setNumber("0");
+      this.setNumber("clear");
     }
   }
 

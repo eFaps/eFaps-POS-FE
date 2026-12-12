@@ -4,7 +4,6 @@ import {
   signal,
   ChangeDetectionStrategy,
 } from "@angular/core";
-import { ReactiveFormsModule, Validators } from "@angular/forms";
 import { MatButton } from "@angular/material/button";
 import { MatFormField, MatPrefix } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
@@ -29,7 +28,6 @@ import { PaymentForm } from "../payment-form";
   styleUrls: ["./auto.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    ReactiveFormsModule,
     MatFormField,
     MatInput,
     MatPrefix,
@@ -53,15 +51,11 @@ export class AutoComponent extends PaymentForm {
 
   override ngOnInit() {
     super.ngOnInit();
-    this.paymentForm = this.fb.group({
-      amount: ["0.00", Validators.min(0)],
-      collectorFrmCtrl: [],
-    });
     this.subscription$.add(
       this.collectService.getCollectors().subscribe({
         next: (collectors) => {
           this.collectors.set(collectors);
-          this.paymentForm.patchValue({ collectorFrmCtrl: collectors[0] });
+         // this.paymentForm.patchValue({ collectorFrmCtrl: collectors[0] });
         },
       }),
     );
@@ -79,13 +73,13 @@ export class AutoComponent extends PaymentForm {
   }
 
   override addPayment() {
-    const amount = this.utilsService.parse(this.paymentForm.value.amount);
-    if (amount > 0 && this.paymentForm.value.collectorFrmCtrl) {
+    const amount = this.utilsService.parse(this.quantityDisplay());
+    if (amount > 0) {
       this.buttonTimeout.set(true);
       this.collecting.set(true);
       this.collectService
         .startCollect(
-          this.paymentForm.value.collectorFrmCtrl.key,
+          "KEY",
           amount,
           Currency.PEN,
           {},
@@ -129,7 +123,7 @@ export class AutoComponent extends PaymentForm {
       this.collectService.getCollectOrder(collectOrderId).subscribe({
         next: (order) => {
           this.evalPaymentType(order);
-          this.paymentForm.patchValue({ amount: order.collected!.toString() });
+          //this.paymentForm.patchValue({ amount: order.collected!.toString() });
           this.mappingKey = order.collectorKey!;
           this.collectOrderId = collectOrderId;
           super.addPayment();

@@ -1,8 +1,14 @@
-.right-align {
-  text-align: right;
-}
 .wrapper {
-  height: 400px;
+  height: 420px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  .content {
+    display: flex;
+    margin-bottom: 20px;
+  }
 }
 
 .payment-form {

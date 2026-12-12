@@ -1,31 +1,30 @@
 .wrapper {
-  height: 400px;
+  height: 420px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
   .content {
     display: flex;
+    margin-bottom: 20px;
 
-    .payment-form-wrapper {
-      display: flex;
-      flex-direction: column;
+    .addButtons {
+
+      padding-left: 50px;
+      
+      mat-grid-list {
+        width: 170px;
+        transform: translateY(50%);
+      }
+
     }
   }
 }
-.right-align {
-  text-align: right;
-}
 
-mat-grid-list {
-  width: 295px;
-  transform: translateY(50%);
-}
 
-.payment-form {
-  height: 65px;
-  & mat-form-field {
-    width: 160px;
-    margin-right: 14px;
-    margin-left: 5px;
-  }
-}
+
+
 
 .mat-mdc-outlined-button {
   font-size: 22px;

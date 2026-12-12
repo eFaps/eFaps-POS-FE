@@ -8,10 +8,12 @@
     .leftwrapper {
       .contact {
         margin: 1rem;
+
         span:first-child {
           font-weight: bolder;
         }
       }
+
       div {
         display: flex;
         justify-content: flex-start;
@@ -20,6 +22,7 @@
       }
     }
   }
+
   .paymentsContainer {
     max-width: 50%;
     flex-grow: 1;
@@ -44,12 +47,31 @@
   color: red;
 }
 
-.paymentsRegistered,
-.paymentsTypes {
-  padding: 5px;
-}
+.resume {
 
-.createDocument {
+  display: flex;
+  justify-content: center;
+  column-gap: 30px;
+  align-items: stretch;
+
+  .totals {
+    flex-grow: 1;
+    padding-left: 20px;
+  }
+
+  .paymentsRegistered {
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
+
+    .paymentsTypes {
+      padding: 5px;
+    }
+    .delPayment {
+      padding-top: 10px;
+      padding-left: 30px;
+    }
+  }
 }
 
 .payTotal h1 {
@@ -86,6 +108,5 @@
     }
   }
 
-  .discount-btn {
-  }
+  .discount-btn {}
 }

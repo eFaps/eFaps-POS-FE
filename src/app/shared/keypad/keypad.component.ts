@@ -7,6 +7,8 @@ import {
   input,
   output,
   ChangeDetectionStrategy,
+  ElementRef,
+  signal,
 } from "@angular/core";
 import { MatButton } from "@angular/material/button";
 import { MatGridList, MatGridTile } from "@angular/material/grid-list";
@@ -23,13 +25,19 @@ import { KeypadService } from "../../services";
   imports: [MatGridList, MatGridTile, MatButton, MatIcon],
 })
 export class KeypadComponent implements OnInit, OnDestroy {
+  private el = inject(ElementRef);
   private keypadService = inject(KeypadService);
+  private observer?: IntersectionObserver;
 
   readonly showTopClear = input<boolean>(true);
   readonly showBottomClear = input<boolean>(false);
   readonly showDoubleZero = input<boolean>(true);
-  readonly number = output<string>();
+  readonly allowedKeys = input<string[]>([]);
+
+  readonly key = output<string>();
   private subscriptions = new Subscription();
+
+  visible = signal<boolean>(true);
 
   ngOnInit() {
     this.subscriptions.add(
@@ -38,13 +46,21 @@ export class KeypadComponent implements OnInit, OnDestroy {
           skip(1), // Skips the first value
         )
         .subscribe((data) => {
-          this.clickBtn(data);
+          if (this.visible()) {
+            this.clickBtn(data);
+          }
         }),
     );
+    this.observer = new IntersectionObserver(([entry]) => {
+      this.visible.set(entry.isIntersecting)
+    }, {
+      threshold: 0.1 
+    });
+    this.observer.observe(this.el.nativeElement);
   }
 
-  clickBtn(_number: string) {
-    this.number.emit(_number);
+  clickBtn(key: string) {
+    this.key.emit(key);
   }
 
   ngOnDestroy() {
@@ -53,6 +69,8 @@ export class KeypadComponent implements OnInit, OnDestroy {
 
   @HostListener("document:keydown", ["$event"])
   handleKeyboardEvent(event: KeyboardEvent) {
-    this.keypadService.handleKeyboardEvent(event);
+    if (this.visible()) {
+      this.keypadService.handleKeyboardEvent(event, this.allowedKeys());
+    }
   }
 }

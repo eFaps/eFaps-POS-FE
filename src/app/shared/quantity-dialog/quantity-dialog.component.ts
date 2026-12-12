@@ -31,7 +31,6 @@ import { KeypadComponent } from "@shared/keypad/keypad.component";
   templateUrl: "./quantity-dialog.component.html",
 })
 export class QuantityDialogComponent {
-  private fb = inject(FormBuilder);
   private dialogRef =
     inject<MatDialogRef<QuantityDialogComponent>>(MatDialogRef);
   readonly data = signal<QuantityDialogData>(inject(MAT_DIALOG_DATA));

@@ -4,7 +4,7 @@ import {
   signal,
   ChangeDetectionStrategy,
 } from "@angular/core";
-import { ReactiveFormsModule, Validators } from "@angular/forms";
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { MatButton } from "@angular/material/button";
 import { MatFormField, MatPrefix } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
@@ -19,6 +19,7 @@ import {
 
 import { KeypadComponent } from "../../shared/keypad/keypad.component";
 import { PaymentForm } from "../payment-form";
+import { AmountComponent } from "@app/payment/amount/amount.component";
 
 @Component({
   selector: "app-card",
@@ -34,24 +35,27 @@ import { PaymentForm } from "../payment-form";
     KeypadComponent,
     MatRadioGroup,
     MatRadioButton,
+    AmountComponent
   ],
 })
 export class CardComponent extends PaymentForm {
   private workspaceService = inject(WorkspaceService);
+  private fb = inject(FormBuilder);
 
+  public paymentForm?: FormGroup;
+  
   cards = signal<Card[]>([]);
 
   override ngOnInit() {
     super.ngOnInit();
     this.paymentForm = this.fb.group({
-      amount: ["0.00", Validators.min(0)],
       card: [],
     });
     this.workspaceService.currentWorkspace.subscribe((workspace) => {
       if (workspace) {
         this.cards.set(workspace.cards);
       }
-      this.paymentForm.patchValue({ card: this.cards()[0] });
+      this.paymentForm!.patchValue({ card: this.cards()[0] });
     });
   }
 
@@ -61,8 +65,8 @@ export class CardComponent extends PaymentForm {
       amount: 0,
       currency: Currency.PEN,
       exchangeRate: 0,
-      cardTypeId: this.paymentForm.value.card.cardTypeId,
-      cardLabel: this.paymentForm.value.card.label,
+      cardTypeId: this.paymentForm!.value.card.cardTypeId,
+      cardLabel: this.paymentForm!.value.card.label,
     };
   }
 }

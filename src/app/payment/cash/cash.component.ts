@@ -6,8 +6,8 @@ import { MatGridList, MatGridTile } from "@angular/material/grid-list";
 import { MatInput } from "@angular/material/input";
 import { Currency, Payment, PaymentType } from "@efaps/pos-library";
 
-import { KeypadComponent } from "../../shared/keypad/keypad.component";
 import { PaymentForm } from "../payment-form";
+import { AmountComponent } from "@app/payment/amount/amount.component";
 
 @Component({
   selector: "app-cash",
@@ -20,9 +20,9 @@ import { PaymentForm } from "../payment-form";
     MatInput,
     MatPrefix,
     MatButton,
-    KeypadComponent,
     MatGridList,
     MatGridTile,
+    AmountComponent
   ],
 })
 export class CashComponent extends PaymentForm {
@@ -35,10 +35,10 @@ export class CashComponent extends PaymentForm {
     };
   }
 
-  addNumber(_number: number) {
+  addNumber(number: number) {
     const amount =
-      this.utilsService.parse(this.paymentForm.value.amount) + _number;
+      this.utilsService.parse(this.quantityDisplay()) + number;
     const amountStr = this.utilsService.toString(amount);
-    this.paymentForm.patchValue({ amount: amountStr });
+    this.quantityDisplay.set(amountStr);
   }
 }

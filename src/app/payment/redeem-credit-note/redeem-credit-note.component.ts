@@ -4,7 +4,7 @@ import {
   signal,
   ChangeDetectionStrategy,
 } from "@angular/core";
-import { ReactiveFormsModule, Validators } from "@angular/forms";
+import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 import { MatButton } from "@angular/material/button";
 import { MatCardModule } from "@angular/material/card";
 import { MatFormField, MatInputModule } from "@angular/material/input";
@@ -41,7 +41,8 @@ import { PaymentForm } from "../payment-form";
 export class RedeemCreditNoteComponent extends PaymentForm {
   documentService = inject(DocumentService);
   private snackBar = inject(MatSnackBar);
-
+  private fb = inject(FormBuilder);
+  
   documentForm: any;
   creditNotes = signal<CreditNote[]>([]);
 

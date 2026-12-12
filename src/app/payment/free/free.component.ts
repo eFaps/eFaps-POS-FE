@@ -7,6 +7,7 @@ import { Currency, Payment, PaymentType } from "@efaps/pos-library";
 
 import { KeypadComponent } from "../../shared/keypad/keypad.component";
 import { PaymentForm } from "../payment-form";
+import { AmountComponent } from "@app/payment/amount/amount.component";
 
 @Component({
   selector: "app-free",
@@ -20,6 +21,7 @@ import { PaymentForm } from "../payment-form";
     MatPrefix,
     MatButton,
     KeypadComponent,
+    AmountComponent
   ],
 })
 export class FreeComponent extends PaymentForm {

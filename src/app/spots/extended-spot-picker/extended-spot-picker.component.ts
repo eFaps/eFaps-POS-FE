@@ -20,8 +20,8 @@ import {
 import { forkJoin } from "rxjs";
 
 import { AbstractSpotPicker } from "../abstract-spot-picker";
-import { SplitDialogComponent } from "../split-dialog/split-dialog.component";
 import { ReassignDialogComponent } from "@app/orders/reassign-dialog/reassign-dialog.component";
+import { QuantityDialogComponent } from "@shared/quantity-dialog/quantity-dialog.component";
 
 @Component({
   selector: "app-extended-spot-picker",
@@ -157,8 +157,11 @@ export class ExtendedSpotPickerComponent
 
   private split(spot: Spot) {
     if (spot.orders && spot.orders.length > 0) {
-      const dialogRef = this.dialog.open(SplitDialogComponent, {
-        data: spot,
+      const dialogRef = this.dialog.open(QuantityDialogComponent, {
+        data: {
+            title: "Dividir en varios ordenes",
+            label: "Dividir",
+          },
       });
       dialogRef.afterClosed().subscribe({
         next: (quantity) => {
