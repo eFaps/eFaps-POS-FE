@@ -10,21 +10,15 @@
     margin-bottom: 20px;
 
     .addButtons {
-
       padding-left: 50px;
-      
+
       mat-grid-list {
         width: 170px;
         transform: translateY(50%);
       }
-
     }
   }
 }
-
-
-
-
 
 .mat-mdc-outlined-button {
   font-size: 22px;

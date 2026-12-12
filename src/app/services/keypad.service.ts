@@ -5,20 +5,17 @@ import { BehaviorSubject } from "rxjs";
   providedIn: "root",
 })
 export class KeypadService {
-
   regex = new RegExp("\\d");
   private currentSource = new BehaviorSubject<string>("");
   currentKey = this.currentSource.asObservable();
   deactivated = false;
 
   handleKeyboardEvent(event: KeyboardEvent, allowedKeys: string[]) {
-    console.log(event)
+    console.log(event);
     if (this.deactivated) {
       return;
     }
-    if (
-      (allowedKeys.includes(event.key) || this.regex.test(event.key))
-    ) {
+    if (allowedKeys.includes(event.key) || this.regex.test(event.key)) {
       this.currentSource.next(event.key);
     }
   }

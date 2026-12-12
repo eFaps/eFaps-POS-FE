@@ -51,11 +51,14 @@ export class KeypadComponent implements OnInit, OnDestroy {
           }
         }),
     );
-    this.observer = new IntersectionObserver(([entry]) => {
-      this.visible.set(entry.isIntersecting)
-    }, {
-      threshold: 0.1 
-    });
+    this.observer = new IntersectionObserver(
+      ([entry]) => {
+        this.visible.set(entry.isIntersecting);
+      },
+      {
+        threshold: 0.1,
+      },
+    );
     this.observer.observe(this.el.nativeElement);
   }
 

@@ -1,6 +1,10 @@
 <div class="wrapper">
   <div class="content">
-    <app-amount [currency]="currency" [amount]="quantityDisplay()" (key)="setNumber($event)" (setChange)="setChange()"></app-amount>
+    <app-amount
+      [currency]="currency"
+      [amount]="quantityDisplay()"
+      (key)="setNumber($event)"
+      (setChange)="setChange()"></app-amount>
     <div class="addButtons">
       <mat-grid-list cols="2" rowHeight="55px">
         <mat-grid-tile>

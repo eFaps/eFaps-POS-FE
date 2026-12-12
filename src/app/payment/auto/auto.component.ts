@@ -4,6 +4,7 @@ import {
   signal,
   ChangeDetectionStrategy,
 } from "@angular/core";
+import { FormBuilder, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { MatButton } from "@angular/material/button";
 import { MatFormField, MatPrefix } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
@@ -21,7 +22,6 @@ import {
 
 import { KeypadComponent } from "../../shared/keypad/keypad.component";
 import { PaymentForm } from "../payment-form";
-import { FormBuilder, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { AmountComponent } from "@app/payment/amount/amount.component";
 
 @Component({
@@ -39,7 +39,7 @@ import { AmountComponent } from "@app/payment/amount/amount.component";
     MatRadioGroup,
     MatRadioButton,
     MatProgressSpinner,
-    AmountComponent
+    AmountComponent,
   ],
 })
 export class AutoComponent extends PaymentForm {
@@ -54,11 +54,10 @@ export class AutoComponent extends PaymentForm {
   buttonTimeout = signal(false);
   paymentType = PaymentType.ELECTRONIC;
 
-
   public paymentForm: FormGroup;
 
   constructor() {
-    super()
+    super();
     this.paymentForm = this.fb.group({
       card: [],
     });
@@ -93,13 +92,7 @@ export class AutoComponent extends PaymentForm {
       this.buttonTimeout.set(true);
       this.collecting.set(true);
       this.collectService
-        .startCollect(
-          "KEY",
-          amount,
-          Currency.PEN,
-          {},
-          this.document.id!,
-        )
+        .startCollect("KEY", amount, Currency.PEN, {}, this.document.id!)
         .subscribe({
           next: (startCollectResp) =>
             this.listenForPayment(startCollectResp.collectOrderId),

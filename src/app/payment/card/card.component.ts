@@ -4,7 +4,12 @@ import {
   signal,
   ChangeDetectionStrategy,
 } from "@angular/core";
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from "@angular/forms";
 import { MatButton } from "@angular/material/button";
 import { MatFormField, MatPrefix } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
@@ -35,7 +40,7 @@ import { AmountComponent } from "@app/payment/amount/amount.component";
     KeypadComponent,
     MatRadioGroup,
     MatRadioButton,
-    AmountComponent
+    AmountComponent,
   ],
 })
 export class CardComponent extends PaymentForm {
@@ -43,11 +48,11 @@ export class CardComponent extends PaymentForm {
   private fb = inject(FormBuilder);
 
   public paymentForm: FormGroup;
-  
+
   cards = signal<Card[]>([]);
 
   constructor() {
-    super()
+    super();
     this.paymentForm = this.fb.group({
       card: [],
     });
@@ -55,7 +60,7 @@ export class CardComponent extends PaymentForm {
 
   override ngOnInit() {
     super.ngOnInit();
-    
+
     this.workspaceService.currentWorkspace.subscribe((workspace) => {
       if (workspace) {
         this.cards.set(workspace.cards);

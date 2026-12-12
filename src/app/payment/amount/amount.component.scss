@@ -1,19 +1,19 @@
- .content {
-     padding: 6px;
-     display: flex;
+.content {
+  padding: 6px;
+  display: flex;
 
-     .amount {
-         font-size: x-large;
-         font-weight: bold;
-         transform: translateY(29px);
-     }
+  .amount {
+    font-size: x-large;
+    font-weight: bold;
+    transform: translateY(29px);
+  }
 
-     button {
-         margin-left: auto;
-     }
- }
+  button {
+    margin-left: auto;
+  }
+}
 
- .mat-mdc-outlined-button {
+.mat-mdc-outlined-button {
   font-size: 22px;
   border-radius: 8px;
   max-width: 62px;

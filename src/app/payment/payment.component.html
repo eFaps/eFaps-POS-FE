@@ -2,24 +2,29 @@
   <div class="doc-wrapper">
     <div class="leftwrapper">
       @if (contact()) {
-      <div class="contact">
-        <span>Cliente: </span>
-        <span>{{ "IDTYPE." + contact()!.idType | translate }}: {{ contact()!.idNumber }} -
-          {{ contact()!.name }}</span>
-      </div>
+        <div class="contact">
+          <span>Cliente: </span>
+          <span
+            >{{ "IDTYPE." + contact()!.idType | translate }}: {{ contact()!.idNumber }} -
+            {{ contact()!.name }}</span
+          >
+        </div>
       }
       <div>
         <mat-radio-group class="docType-radio-group" [(ngModel)]="docType">
           @for (type of docTypes; track type; let idx = $index) {
-          <mat-radio-button class="docType-radio-button" [value]="DocumentType[type]" (click)="setDocType(type)">
-            {{ type.toString() | translate }}
-          </mat-radio-button>
+            <mat-radio-button
+              class="docType-radio-button"
+              [value]="DocumentType[type]"
+              (click)="setDocType(type)">
+              {{ type.toString() | translate }}
+            </mat-radio-button>
           }
         </mat-radio-group>
         <button matButton="filled" (click)="assignContact()">Cliente</button>
         <div class="balance">
           @if (balance) {
-          <span i18n>Balance - {{ balance.number }}</span>
+            <span i18n>Balance - {{ balance.number }}</span>
           }
         </div>
       </div>
@@ -30,19 +35,19 @@
         <mat-icon>percent_discount</mat-icon>
       </button>
       @if (activateNote()) {
-      <button mat-fab color="primary" (click)="addNote()" class="discount-btn">
-        <mat-icon>note</mat-icon>
-      </button>
+        <button mat-fab color="primary" (click)="addNote()" class="discount-btn">
+          <mat-icon>note</mat-icon>
+        </button>
       }
       @if (allowAssignSeller()) {
-      <div class="seller">
-        <button mat-fab extended color="primary" class="employee-btn" (click)="assignSeller()">
-          <mat-icon>person_pin</mat-icon>
-          @if (seller()) {
-          <span>{{ seller()!.firstName }} {{ seller()!.surName }}</span>
-          }
-        </button>
-      </div>
+        <div class="seller">
+          <button mat-fab extended color="primary" class="employee-btn" (click)="assignSeller()">
+            <mat-icon>person_pin</mat-icon>
+            @if (seller()) {
+              <span>{{ seller()!.firstName }} {{ seller()!.surName }}</span>
+            }
+          </button>
+        </div>
       }
     </div>
   </div>
@@ -61,34 +66,40 @@
         </div>
         <div class="createDocument">
           @if (balance) {
-          <button mat-raised-button color="primary" (click)="submitDocument()" [disabled]="submitDisabled"
-            i18n="@@payment-submit">
-            Enviar
-          </button>
+            <button
+              mat-raised-button
+              color="primary"
+              (click)="submitDocument()"
+              [disabled]="submitDisabled"
+              i18n="@@payment-submit">
+              Enviar
+            </button>
           }
           @if (allowPrintPreliminary()) {
-          <button mat-button (click)="printPreliminary()">
-            <mat-icon class="posIcon-36">print</mat-icon>
-          </button>
+            <button mat-button (click)="printPreliminary()">
+              <mat-icon class="posIcon-36">print</mat-icon>
+            </button>
           }
         </div>
       </div>
       <div class="paymentsRegistered">
         <mat-list dense>
           @for (payment of payments(); track payment) {
-          <mat-list-item>
-            <span matListItemTitle>{{
-              payment.cardTypeId
-              ? payment.cardLabel
-              : ("PAYMENT." + PaymentType[payment.type] | translate)
-              }}
-              {{ payment.amount | posCurrency: paymentService.currency! }}</span>
-            <div matListItemMeta>
-              <button mat-icon-button (click)="delPayment(payment)" class="delPayment">
-                <mat-icon>highlight_off</mat-icon>
-              </button>
-            </div>
-          </mat-list-item>
+            <mat-list-item>
+              <span matListItemTitle
+                >{{
+                  payment.cardTypeId
+                    ? payment.cardLabel
+                    : ("PAYMENT." + PaymentType[payment.type] | translate)
+                }}
+                {{ payment.amount | posCurrency: paymentService.currency! }}</span
+              >
+              <div matListItemMeta>
+                <button mat-icon-button (click)="delPayment(payment)" class="delPayment">
+                  <mat-icon>highlight_off</mat-icon>
+                </button>
+              </div>
+            </mat-list-item>
           }
         </mat-list>
       </div>

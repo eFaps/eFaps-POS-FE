@@ -1,6 +1,10 @@
 <div class="wrapper">
   <div class="content">
-    <app-amount [currency]="currency" [amount]="quantityDisplay()" (key)="setNumber($event)" (setChange)="setChange()"></app-amount>
+    <app-amount
+      [currency]="currency"
+      [amount]="quantityDisplay()"
+      (key)="setNumber($event)"
+      (setChange)="setChange()"></app-amount>
     <div>
       <form class="payment-form" [formGroup]="paymentForm">
         <mat-radio-group class="collector-radio-group" formControlName="collectorFrmCtrl">

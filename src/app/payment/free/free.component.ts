@@ -21,7 +21,7 @@ import { AmountComponent } from "@app/payment/amount/amount.component";
     MatPrefix,
     MatButton,
     KeypadComponent,
-    AmountComponent
+    AmountComponent,
   ],
 })
 export class FreeComponent extends PaymentForm {

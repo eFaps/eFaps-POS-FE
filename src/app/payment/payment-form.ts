@@ -1,4 +1,11 @@
-import { Directive, inject, Input, OnDestroy, OnInit, signal } from "@angular/core";
+import {
+  Directive,
+  inject,
+  Input,
+  OnDestroy,
+  OnInit,
+  signal,
+} from "@angular/core";
 import {
   Document,
   Payment,
@@ -58,14 +65,15 @@ export abstract class PaymentForm implements OnInit, OnDestroy {
       case "clear":
         amount = "0";
         break;
-      case "Backspace": {
-        const current = this.quantityDisplay()
-        if (current.length > 1) {
-          amount = current.slice(0, -1)
-        } else {
-          amount = current
+      case "Backspace":
+        {
+          const current = this.quantityDisplay();
+          if (current.length > 1) {
+            amount = current.slice(0, -1);
+          } else {
+            amount = current;
+          }
         }
-      }
         break;
       default:
         amount = "" + this.quantityDisplay() + number;
@@ -85,13 +93,13 @@ export abstract class PaymentForm implements OnInit, OnDestroy {
 
     const amountNum = this.utilsService.parse(amount);
     const amountStr = this.utilsService.toString(amountNum);
-    this.quantityDisplay.set(amountStr)
+    this.quantityDisplay.set(amountStr);
   }
 
   setChange() {
     if (this.change < 0) {
       const amountStr = this.utilsService.toString(-this.change);
-      this.quantityDisplay.set(amountStr)
+      this.quantityDisplay.set(amountStr);
     }
   }
 

@@ -159,9 +159,9 @@ export class ExtendedSpotPickerComponent
     if (spot.orders && spot.orders.length > 0) {
       const dialogRef = this.dialog.open(QuantityDialogComponent, {
         data: {
-            title: "Dividir en varios ordenes",
-            label: "Dividir",
-          },
+          title: "Dividir en varios ordenes",
+          label: "Dividir",
+        },
       });
       dialogRef.afterClosed().subscribe({
         next: (quantity) => {

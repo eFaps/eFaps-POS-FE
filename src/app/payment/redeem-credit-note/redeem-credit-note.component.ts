@@ -42,7 +42,7 @@ export class RedeemCreditNoteComponent extends PaymentForm {
   documentService = inject(DocumentService);
   private snackBar = inject(MatSnackBar);
   private fb = inject(FormBuilder);
-  
+
   documentForm: any;
   creditNotes = signal<CreditNote[]>([]);
 

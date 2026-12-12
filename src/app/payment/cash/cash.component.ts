@@ -22,7 +22,7 @@ import { AmountComponent } from "@app/payment/amount/amount.component";
     MatButton,
     MatGridList,
     MatGridTile,
-    AmountComponent
+    AmountComponent,
   ],
 })
 export class CashComponent extends PaymentForm {
@@ -36,8 +36,7 @@ export class CashComponent extends PaymentForm {
   }
 
   addNumber(number: number) {
-    const amount =
-      this.utilsService.parse(this.quantityDisplay()) + number;
+    const amount = this.utilsService.parse(this.quantityDisplay()) + number;
     const amountStr = this.utilsService.toString(amount);
     this.quantityDisplay.set(amountStr);
   }
