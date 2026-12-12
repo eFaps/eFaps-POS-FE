@@ -4,9 +4,9 @@ import { By } from "@angular/platform-browser";
 import { BehaviorSubject } from "rxjs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { AmountComponent } from "./amount.component";
 import { KeypadService } from "@app/services";
 import { KeypadComponent } from "@shared/keypad/keypad.component";
-import { AmountComponent } from "./amount.component";
 
 describe("AmountComponent", () => {
   let component: AmountComponent;

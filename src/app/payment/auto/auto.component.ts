@@ -59,7 +59,7 @@ export class AutoComponent extends PaymentForm {
   constructor() {
     super();
     this.paymentForm = this.fb.group({
-      card: [],
+      collectorFrmCtrl: [],
     });
   }
 
