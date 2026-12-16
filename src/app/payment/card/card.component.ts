@@ -4,15 +4,8 @@ import {
   signal,
   ChangeDetectionStrategy,
 } from "@angular/core";
-import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from "@angular/forms";
+import { FormBuilder, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { MatButton } from "@angular/material/button";
-import { MatFormField, MatPrefix } from "@angular/material/form-field";
-import { MatInput } from "@angular/material/input";
 import { MatRadioButton, MatRadioGroup } from "@angular/material/radio";
 import {
   Card,
@@ -22,7 +15,6 @@ import {
   WorkspaceService,
 } from "@efaps/pos-library";
 
-import { KeypadComponent } from "../../shared/keypad/keypad.component";
 import { PaymentForm } from "../payment-form";
 import { AmountComponent } from "@app/payment/amount/amount.component";
 

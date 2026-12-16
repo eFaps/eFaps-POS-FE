@@ -72,9 +72,9 @@
               mat-raised-button
               color="primary"
               (click)="submitDocument()"
-              [disabled]="submitDisabled"
+              [disabled]="submitDisabled()"
               i18n="@@payment-submit">
-              Enviar
+              Emitir
             </button>
           }
           @if (allowPrintPreliminary()) {

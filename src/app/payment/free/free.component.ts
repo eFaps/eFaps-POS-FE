@@ -1,11 +1,8 @@
 import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { ReactiveFormsModule } from "@angular/forms";
 import { MatButton } from "@angular/material/button";
-import { MatFormField, MatPrefix } from "@angular/material/form-field";
-import { MatInput } from "@angular/material/input";
 import { Currency, Payment, PaymentType } from "@efaps/pos-library";
 
-import { KeypadComponent } from "../../shared/keypad/keypad.component";
 import { PaymentForm } from "../payment-form";
 import { AmountComponent } from "@app/payment/amount/amount.component";
 
@@ -14,11 +11,7 @@ import { AmountComponent } from "@app/payment/amount/amount.component";
   templateUrl: "./free.component.html",
   styleUrls: ["./free.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    ReactiveFormsModule,
-    MatButton,
-    AmountComponent,
-  ],
+  imports: [ReactiveFormsModule, MatButton, AmountComponent],
 })
 export class FreeComponent extends PaymentForm {
   getPayment(): Payment {

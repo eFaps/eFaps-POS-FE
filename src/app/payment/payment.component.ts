@@ -14,7 +14,6 @@ import {
   MatIconButton,
 } from "@angular/material/button";
 import { MatDialog, MatDialogRef } from "@angular/material/dialog";
-import { MatLine } from "@angular/material/grid-list";
 import { MatIcon } from "@angular/material/icon";
 import { MatDivider, MatList, MatListItem } from "@angular/material/list";
 import { MatRadioButton, MatRadioGroup } from "@angular/material/radio";
@@ -144,7 +143,7 @@ export class PaymentComponent implements OnInit, OnDestroy {
   activateNote = signal<boolean>(true);
   seller = signal<Employee | undefined>(undefined);
 
-  submitDisabled = false;
+  submitDisabled = signal<boolean>(false);
   requirePrintJob = false;
 
   private subscriptions$ = new Subscription();
@@ -323,7 +322,7 @@ export class PaymentComponent implements OnInit, OnDestroy {
   }
 
   submitDocument() {
-    this.submitDisabled = true;
+    this.submitDisabled.set(true);
     this.submitClicked.next();
   }
 
@@ -339,13 +338,15 @@ export class PaymentComponent implements OnInit, OnDestroy {
         dialogRef.afterClosed().subscribe((result) => {
           if (result) {
             this.executeCreateDocument();
+          } else {
+            this.submitDisabled.set(false);
           }
         });
       } else {
         this.executeCreateDocument();
       }
     } else {
-      this.submitDisabled = false;
+      this.submitDisabled.set(false);
     }
   }
 

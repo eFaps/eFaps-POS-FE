@@ -1,9 +1,7 @@
 import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { ReactiveFormsModule } from "@angular/forms";
 import { MatButton } from "@angular/material/button";
-import { MatFormField, MatPrefix } from "@angular/material/form-field";
 import { MatGridList, MatGridTile } from "@angular/material/grid-list";
-import { MatInput } from "@angular/material/input";
 import { Currency, Payment, PaymentType } from "@efaps/pos-library";
 
 import { PaymentForm } from "../payment-form";
