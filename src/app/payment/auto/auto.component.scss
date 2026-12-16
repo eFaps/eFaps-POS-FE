@@ -1,22 +1,14 @@
 .wrapper {
-  height: 400px;
+  height: 420px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
   .content {
     display: flex;
-
-    .payment-form-wrapper {
-      display: flex;
-      flex-direction: column;
-
-      .keypad-warpper {
-        display: flex;
-        gap: 20px;
-      }
-    }
+    margin-bottom: 20px;
   }
-}
-
-.right-align {
-  text-align: right;
 }
 
 .payment-form {
@@ -27,9 +19,8 @@
 }
 
 mat-spinner {
-  position: absolute;
   top: calc(50% - 50px);
-  left: calc(50%);
+  left: calc(50% - 50px);
 }
 
 .collector-radio-group {

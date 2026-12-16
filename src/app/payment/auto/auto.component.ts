@@ -3,9 +3,17 @@ import {
   inject,
   signal,
   ChangeDetectionStrategy,
+  TemplateRef,
+  viewChild,
 } from "@angular/core";
 import { FormBuilder, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { MatButton } from "@angular/material/button";
+import {
+  MatDialog,
+  MatDialogActions,
+  MatDialogContent,
+  MatDialogRef,
+} from "@angular/material/dialog";
 import { MatFormField, MatPrefix } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
 import { MatProgressSpinner } from "@angular/material/progress-spinner";
@@ -30,31 +38,34 @@ import { AmountComponent } from "@app/payment/amount/amount.component";
   styleUrls: ["./auto.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    MatFormField,
     ReactiveFormsModule,
-    MatInput,
-    MatPrefix,
     MatButton,
-    KeypadComponent,
     MatRadioGroup,
     MatRadioButton,
     MatProgressSpinner,
     AmountComponent,
+    MatDialogActions,
+    MatDialogContent,
   ],
 })
 export class AutoComponent extends PaymentForm {
+  private fb = inject(FormBuilder);
+  private dialog = inject(MatDialog);
+
   private collectService = inject(CollectService);
   private msgService = inject(MsgService);
-  private fb = inject(FormBuilder);
 
-  collecting = signal(false);
+  modalTemplate = viewChild.required<TemplateRef<unknown>>("modalTemplate");
+
+  dialogRef?: MatDialogRef<unknown, unknown>;
+
   collectors = signal<Collector[]>([]);
   mappingKey = "";
   collectOrderId = "";
-  buttonTimeout = signal(false);
   paymentType = PaymentType.ELECTRONIC;
 
   public paymentForm: FormGroup;
+  interuptId?: string;
 
   constructor() {
     super();
@@ -69,7 +80,7 @@ export class AutoComponent extends PaymentForm {
       this.collectService.getCollectors().subscribe({
         next: (collectors) => {
           this.collectors.set(collectors);
-          // this.paymentForm.patchValue({ collectorFrmCtrl: collectors[0] });
+          this.paymentForm.patchValue({ collectorFrmCtrl: collectors[0] });
         },
       }),
     );
@@ -88,21 +99,20 @@ export class AutoComponent extends PaymentForm {
 
   override addPayment() {
     const amount = this.utilsService.parse(this.quantityDisplay());
-    if (amount > 0) {
-      this.buttonTimeout.set(true);
-      this.collecting.set(true);
+    const key = this.paymentForm.value.collectorFrmCtrl.key;
+    if (amount > 0 && key) {
+      this.openModal();
       this.collectService
-        .startCollect("KEY", amount, Currency.PEN, {}, this.document.id!)
+        .startCollect(key, amount, Currency.PEN, {}, this.document.id!)
         .subscribe({
-          next: (startCollectResp) =>
-            this.listenForPayment(startCollectResp.collectOrderId),
+          next: (startCollectResp) => {
+            this.listenForPayment(startCollectResp.collectOrderId);
+            this.interuptId = startCollectResp.collectOrderId;
+          },
           error: (err) => {
             console.log(err);
           },
         });
-      setTimeout(() => {
-        this.buttonTimeout.set(false);
-      }, 3000);
     }
   }
 
@@ -114,11 +124,10 @@ export class AutoComponent extends PaymentForm {
             case "SUCCESS":
               this.updatePayment4Collection(collectOrderId);
               break;
-            case "CANCELED":
-              this.collecting.set(false);
-              break;
             case "PENDING":
+              break;
             default:
+              this.closeModal();
           }
         },
       }),
@@ -126,12 +135,12 @@ export class AutoComponent extends PaymentForm {
   }
 
   private updatePayment4Collection(collectOrderId: string) {
-    if (this.collecting()) {
-      this.collecting.set(false);
+    if (this.dialogRef) {
+      this.closeModal();
       this.collectService.getCollectOrder(collectOrderId).subscribe({
         next: (order) => {
           this.evalPaymentType(order);
-          //this.paymentForm.patchValue({ amount: order.collected!.toString() });
+          this.quantityDisplay.set(order.collected!.toString());
           this.mappingKey = order.collectorKey!;
           this.collectOrderId = collectOrderId;
           super.addPayment();
@@ -163,6 +172,27 @@ export class AutoComponent extends PaymentForm {
           this.paymentType = PaymentType.FREE;
           break;
       }
+    }
+  }
+
+  openModal() {
+    this.dialogRef = this.dialog.open(this.modalTemplate(), {
+      width: "200px",
+      height: "300px",
+      disableClose: true,
+    });
+  }
+
+  closeModal() {
+    this.dialogRef?.close();
+    this.dialogRef = undefined;
+  }
+
+  interrupt() {
+    if (this.interuptId) {
+      this.collectService.cancelCollectOrder(this.interuptId).subscribe({
+        next: (data) => console.log(data),
+      });
     }
   }
 }

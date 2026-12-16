@@ -6,7 +6,6 @@ var proxyConf = (proxy, options) => {
   });
   proxy.on("proxyReq", (proxyReq, req, _res) => {
     const headers = proxyReq.getHeaders();
-    //console.log(_options);
     console.log(
       req.method,
       req.url,
@@ -25,23 +24,22 @@ var proxyConf = (proxy, options) => {
   });
 }
 
-PROXY_CONF = [
-  {
-    context: ["/api/**"],
+PROXY_CONF = {
+  "/api/**": {
     target: defaultTarget,
     secure: false,
     logLevel: 'debug',
     configure: proxyConf
   },
-  {
-    context: ["/socket/*"],
+  "/socket": {
     target: defaultTarget,
     secure: false,
+    ws: true,
     logLevel: 'debug',
+    changeOrigin: true,
     configure: proxyConf
   },
-   {
-    context: ["/extensions/*"],
+  "/extensions/*": {
     target: "http://localhost:4201/",
     secure: false,
     logLevel: 'debug',
@@ -50,6 +48,6 @@ PROXY_CONF = [
       ".*": "main.js"
     },
   }
-];
+}
 
 module.exports = PROXY_CONF;    

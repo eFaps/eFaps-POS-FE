@@ -82,7 +82,6 @@ import { PAYABLE_ACTIVATENOTE, PAYMENT_REQUIRE } from "@app/util/keys";
     MatDivider,
     MatList,
     MatListItem,
-    MatLine,
     MatIconButton,
     NgClass,
     MatButton,
@@ -128,8 +127,9 @@ export class PaymentComponent implements OnInit, OnDestroy {
     discount: null,
   });
   payments = signal<Payment[]>([]);
-  total = 0;
-  change = 0;
+  total = signal<number>(0);
+  change = signal<number>(0);
+
   docType: DocumentType = DocumentType.RECEIPT;
   docTypes: DocumentType[] = [];
 
@@ -213,15 +213,15 @@ export class PaymentComponent implements OnInit, OnDestroy {
       ),
     );
     this.subscriptions$.add(
-      this.paymentService.currentTotal.subscribe((_total) => {
-        this.total = _total;
+      this.paymentService.currentTotal.subscribe((total) => {
+        this.total.set(total);
         let payableAmount = 0;
         if (this.document()) {
           payableAmount = this.document().payableAmount
             ? this.document().payableAmount
             : this.document().crossTotal;
         }
-        this.change = this.document() ? _total - payableAmount : _total;
+        this.change.set(this.document() ? total - payableAmount : total);
       }),
     );
     this.subscriptions$.add(
@@ -314,7 +314,7 @@ export class PaymentComponent implements OnInit, OnDestroy {
       );
       ret = false;
     }
-    if (this.requirePayment && this.change < 0) {
+    if (this.requirePayment && this.change() < 0) {
       this.snackBar.open("Falta de pago", "", { duration: 3000 });
       ret = false;
     }
@@ -329,7 +329,7 @@ export class PaymentComponent implements OnInit, OnDestroy {
 
   private createDocument() {
     if (this.validate()) {
-      if (this.change !== 0) {
+      if (this.change() !== 0) {
         const dialogRef = this.dialog.open(ConfirmDialogComponent, {
           width: "300px",
           data: {
@@ -351,10 +351,10 @@ export class PaymentComponent implements OnInit, OnDestroy {
 
   private executeCreateDocument() {
     const payments = this.payments();
-    if (this.change !== 0) {
+    if (this.change() !== 0) {
       payments.push({
         type: PaymentType.CHANGE,
-        amount: this.change,
+        amount: this.change(),
         currency: this.document().currency,
         exchangeRate: this.document().exchangeRate,
       });
@@ -452,7 +452,7 @@ export class PaymentComponent implements OnInit, OnDestroy {
       data: {
         document: document,
         docType: docType,
-        change: this.change,
+        change: this.change(),
         currency: this.paymentService.currency,
         print: this.printTicket,
         workspaceOid: this.workspaceOid,

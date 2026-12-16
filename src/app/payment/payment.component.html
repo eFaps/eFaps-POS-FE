@@ -59,9 +59,11 @@
     <div class="resume">
       <div class="totals">
         <div class="payTotal">
-          <h2 i18n="@@payment-total">Total: {{ total | posCurrency: paymentService.currency! }}</h2>
-          <h2 [ngClass]="{ negative: change < 0 }" i18n="@@payment-change">
-            Change: {{ change | posCurrency: paymentService.currency! }}
+          <h2 i18n="@@payment-total">
+            Total: {{ total() | posCurrency: paymentService.currency! }}
+          </h2>
+          <h2 [ngClass]="{ negative: change() < 0 }" i18n="@@payment-change">
+            Change: {{ change() | posCurrency: paymentService.currency! }}
           </h2>
         </div>
         <div class="createDocument">

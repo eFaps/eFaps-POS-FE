@@ -14,19 +14,24 @@
             </mat-radio-button>
           }
         </mat-radio-group>
-        @if (collecting()) {
-          <mat-spinner></mat-spinner>
-        }
       </form>
     </div>
-    <button
-      type="submit"
-      class="btn btn-success"
-      mat-raised-button
-      color="primary"
-      [disabled]="buttonTimeout()"
-      (click)="addPayment()">
-      Agregar Pago
-    </button>
   </div>
+  <button
+    type="submit"
+    class="btn btn-success"
+    mat-raised-button
+    color="primary"
+    (click)="addPayment()">
+    Agregar Pago
+  </button>
 </div>
+
+<ng-template #modalTemplate let-data>
+  <mat-dialog-content>
+    <mat-spinner></mat-spinner>
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    <button matButton="filled" (click)="interrupt()">Interrumpir</button>
+  </mat-dialog-actions>
+</ng-template>

@@ -16,9 +16,6 @@ import { AmountComponent } from "@app/payment/amount/amount.component";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
-    MatFormField,
-    MatInput,
-    MatPrefix,
     MatButton,
     MatGridList,
     MatGridTile,
