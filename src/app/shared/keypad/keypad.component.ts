@@ -11,6 +11,7 @@ import {
   signal,
 } from "@angular/core";
 import { MatButton } from "@angular/material/button";
+import { MatDialog, MatDialogRef } from "@angular/material/dialog";
 import { MatGridList, MatGridTile } from "@angular/material/grid-list";
 import { MatIcon } from "@angular/material/icon";
 import { skip, Subscription } from "rxjs";
@@ -27,6 +28,11 @@ import { KeypadService } from "../../services";
 export class KeypadComponent implements OnInit, OnDestroy {
   private el = inject(ElementRef);
   private keypadService = inject(KeypadService);
+  private dialog = inject(MatDialog);
+  private readonly dialogRef = inject(MatDialogRef<KeypadComponent>, {
+    optional: true,
+  });
+
   private observer?: IntersectionObserver;
 
   readonly showTopClear = input<boolean>(true);
@@ -46,7 +52,7 @@ export class KeypadComponent implements OnInit, OnDestroy {
           skip(1), // Skips the first value
         )
         .subscribe((data) => {
-          if (this.visible()) {
+          if (this.isActive()) {
             this.clickBtn(data);
           }
         }),
@@ -62,6 +68,19 @@ export class KeypadComponent implements OnInit, OnDestroy {
     this.observer.observe(this.el.nativeElement);
   }
 
+  // keypad must be visible
+  // AND
+  // no dialogs should be open
+  // OR
+  // if dialog open keypad must be in the dialog
+  isActive() {
+    return (
+      this.visible() &&
+      (this.dialog.openDialogs.length == 0 ||
+        (this.dialog.openDialogs.length > 0 && this.dialogRef != null))
+    );
+  }
+
   clickBtn(key: string) {
     this.key.emit(key);
   }
@@ -72,7 +91,7 @@ export class KeypadComponent implements OnInit, OnDestroy {
 
   @HostListener("document:keydown", ["$event"])
   handleKeyboardEvent(event: KeyboardEvent) {
-    if (this.visible()) {
+    if (this.isActive()) {
       this.keypadService.handleKeyboardEvent(event, this.allowedKeys());
     }
   }

@@ -11,7 +11,6 @@ export class KeypadService {
   deactivated = false;
 
   handleKeyboardEvent(event: KeyboardEvent, allowedKeys: string[]) {
-    console.log(event);
     if (this.deactivated) {
       return;
     }
