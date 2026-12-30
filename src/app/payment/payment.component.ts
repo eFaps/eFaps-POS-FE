@@ -162,7 +162,8 @@ export class PaymentComponent implements OnInit, OnDestroy {
     this.paymentService.updatePayments([]);
     this.subscriptions$.add(
       this.paymentService.currentDocument.subscribe((doc) => {
-        this.document.set({ ...doc! });
+        // keep null after reset, an empty object would be rendered as a document
+        this.document.set(doc ? { ...doc } : doc!);
         this.documentComponent.document.set(doc!);
         if (this.document()) {
           if (this.document().contactOid) {
